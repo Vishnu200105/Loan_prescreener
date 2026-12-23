@@ -291,7 +291,8 @@ To store the records in Supabase PostgreSQL instead, set
 `DASHBOARD_STORAGE=postgresql` and the `DB_*` settings in `.env` (see
 `.env.example`). A failed database write is reported clearly, never retried
 through Gemini, and can be re-sent with `python -m src.dashboard_storage
---retry-pending`. Details in `docs/POSTGRES_REPORTING.md`.
+--retry-pending`, or is sent automatically with the next successful write.
+Details in `docs/POSTGRES_REPORTING.md`.
 
 ## Running in Gemini AI Mode
 
@@ -411,6 +412,8 @@ function and one dispatch branch — no rule, report or frontend change. See
 - `docs/MOCK_CLIENT_CALL.md` — the 24 Dec client call: agenda, discovery questions, Q&A bank.
 - `docs/POSTGRES_REPORTING.md` — PostgreSQL (Supabase) dashboard storage:
   settings, security, transactions, failure handling and the CSV migration.
+- `docs/STREAMLIT_CLOUD_DEPLOYMENT.md` — hosting on Streamlit Community Cloud:
+  Python version, the secrets template, deploy steps and what changes on the cloud.
 - `docs/COST_OPTIMISATION.md` — the 42% cut in AI cost per application:
   measured before and after, what changed and how cost is estimated.
 - `docs/CMA_INTEGRATION.md` — the still-pending Claude Managed Agents integration.

@@ -148,6 +148,11 @@ The screening result is never lost and Gemini is never called again:
   ```
 
   Re-sending is safe: a run already stored is skipped by its Run ID.
+- Pending rows are also sent **automatically**, in the same transaction, with
+  the next successful dashboard write. That is the only route on Streamlit
+  Community Cloud, which has no shell. Its disk is not permanent: a pending row
+  is lost if the app restarts first, so treat the red error as the record of
+  the failure and screen that application again if it must reach the dashboard.
 
 Error messages never include the database host, user name or password; they
 are removed before anything is shown or saved.

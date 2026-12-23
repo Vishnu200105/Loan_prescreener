@@ -5,3 +5,23 @@ __pycache__/
 .pytest_cache/
 outputs/
 .streamlit/secrets.toml
+
+# Secrets of any kind (the template .env.example is the only one committed;
+# certs/prod-ca-2021.crt is Supabase's PUBLIC CA and is meant to be committed)
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+.streamlit/secrets*.toml
+
+# Dashboard working files: rows waiting to reach PostgreSQL, temp and lock files
+dashboard/pending_postgres_sync.jsonl
+dashboard/*.tmp
+dashboard/.dashboard.lock
+
+# Per-machine editor and Power BI Desktop files (Microsoft's PBIP ignore list)
+.vscode/
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

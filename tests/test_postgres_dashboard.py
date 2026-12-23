@@ -518,6 +518,56 @@ def test_pending_rows_are_resent_without_any_ai_call(env, store, connector, loca
     assert dashboard_storage.retry_pending(env=env, connect_fn=connector) == {"pending": 0}
 
 
+def test_pending_rows_ride_along_with_the_next_successful_write(env, store, connector, local_results):
+    # A hosted app (Streamlit Community Cloud) has no shell for --retry-pending.
+    with pytest.raises(dashboard_storage.DashboardSyncError):
+        dashboard_storage.record_screening(local_results["APP001"], de.SOURCE_FRONTEND,
+                                           screened_at="2026-12-21 10:00:00", env=env,
+                                           connect_fn=lambda **k: (_ for _ in ()).throw(OSError("down")))
+    assert dashboard_storage.pending_count() == 1
+
+    summary = dashboard_storage.record_screening(local_results["APP006"], de.SOURCE_FRONTEND,
+                                                 screened_at="2026-12-21 11:00:00",
+                                                 env=dict(env, DASHBOARD_CSV_MIRROR="true"), connect_fn=connector)
+    assert summary["pending_sent"] == 1 and summary["history_inserted"] == 2
+    assert len(connector.calls) == 1  # one connection, one transaction
+    assert dashboard_storage.pending_count() == 0
+    assert sorted(row["Application ID"] for row in de.read_history()) == ["APP001", "APP006"]
+    assert set(store.tables["application_status"]) == {"APP001", "APP006"}
+
+
+def test_pending_row_already_stored_is_not_duplicated(env, store, connector, local_results):
+    first = dashboard_storage.record_screening(local_results["APP001"], de.SOURCE_FRONTEND,
+                                               screened_at="2026-12-21 10:00:00", env=env, connect_fn=connector)
+    dashboard_storage._keep_for_retry(record(local_results["APP001"], at="2026-12-21 10:00:00",
+                                             source=de.SOURCE_FRONTEND))  # e.g. stored, then the reply was lost
+    summary = dashboard_storage.record_screening(local_results["APP006"], de.SOURCE_FRONTEND,
+                                                 screened_at="2026-12-21 11:00:00", env=env, connect_fn=connector)
+    assert summary["history_inserted"] == 1 and summary["history_skipped_duplicates"] == 1
+    assert len(store.tables["screening_history"]) == 2 and first["run_id"] in store.tables["screening_history"]
+    assert dashboard_storage.pending_count() == 0
+
+
+def test_failed_write_keeps_earlier_pending_rows_too(env, store, local_results):
+    down = lambda **k: (_ for _ in ()).throw(OSError("down"))  # noqa: E731
+    for app, at in (("APP001", "2026-12-21 10:00:00"), ("APP006", "2026-12-21 11:00:00")):
+        with pytest.raises(dashboard_storage.DashboardSyncError) as info:
+            dashboard_storage.record_screening(local_results[app], de.SOURCE_FRONTEND, screened_at=at,
+                                               env=env, connect_fn=down)
+    assert "next successful dashboard update" in str(info.value)
+    assert dashboard_storage.pending_count() == 2
+
+
+def test_unreadable_pending_file_does_not_block_a_new_run(env, store, connector, local_results):
+    path = dashboard_storage.pending_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{not json\n", encoding="utf-8")
+    summary = dashboard_storage.record_screening(local_results["APP001"], de.SOURCE_FRONTEND,
+                                                 env=env, connect_fn=connector)
+    assert summary["history_inserted"] == 1 and summary["pending_sent"] == 0
+    assert path.exists()  # left for a person to look at, never silently deleted
+
+
 def test_failed_retry_keeps_the_pending_rows(env, store, connector, local_results):
     with pytest.raises(dashboard_storage.DashboardSyncError):
         dashboard_storage.record_screening(local_results["APP001"], de.SOURCE_CLI,

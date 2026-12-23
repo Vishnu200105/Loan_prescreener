@@ -21,7 +21,11 @@ PostgreSQL mode
 * The failed record (the masked dashboard row only, no documents) is kept in
   dashboard/pending_postgres_sync.jsonl, and can be sent again later, with no
   AI call, by:  python -m src.dashboard_storage --retry-pending
+  It is also sent automatically, in the same transaction, with the next
+  successful dashboard write (the only route on a hosted app with no shell).
   Re-sending is safe: a run already stored is skipped by its Run ID.
+  On hosts whose disk is not permanent (Streamlit Community Cloud) the file
+  is lost when the app restarts, so a failed sync must still be reported.
 * While the Power BI report still reads the CSV files, DASHBOARD_CSV_MIRROR
   (default true) also writes the CSV files, but only AFTER the database has
   committed, so the CSV never shows a run the database does not hold. A
@@ -161,22 +165,36 @@ def record_screening(result: dict, record_source: str, screened_at: str | None =
 
     screened_at = screened_at or dashboard_exporter.format_timestamp()
     record = dashboard_exporter.build_record(result, screened_at, record_source, processing_seconds)
+    # Rows that failed earlier ride along in the same transaction, so they
+    # reach the database with the next successful write even where nobody can
+    # run --retry-pending (e.g. a hosted app with no shell). Safe: a run that
+    # is already stored is skipped by its Run ID.
     try:
-        summary = postgres_dashboard_exporter.write_records([record], env=env, connect_fn=connect_fn)
+        pending = _read_pending()
+    except (OSError, ValueError):
+        pending = []  # an unreadable pending file must never block a new run
+    try:
+        summary = postgres_dashboard_exporter.write_records(pending + [record], env=env, connect_fn=connect_fn)
     except DashboardSyncError as exc:
         saved = _keep_for_retry(record)
         suffix = (
-            " The dashboard row was saved locally and can be sent again, without any AI call, "
-            "with: python -m src.dashboard_storage --retry-pending"
+            " The dashboard row was saved locally and will be sent again, without any AI call, "
+            "with the next successful dashboard update, or now with: "
+            "python -m src.dashboard_storage --retry-pending"
             if saved else ""
         )
         raise DashboardSyncError(f"{exc}{suffix}") from None
 
+    if pending:
+        try:
+            _write_pending([])
+        except OSError:
+            pass  # re-sending later is harmless: stored runs are skipped
     summary.update(storage=STORAGE_POSTGRESQL, destination=destination_label(STORAGE_POSTGRESQL),
-                   run_id=record["Run ID"])
+                   run_id=record["Run ID"], pending_sent=len(pending))
     if csv_mirror_enabled(env):
         try:
-            dashboard_exporter.write_records([record])
+            dashboard_exporter.write_records(pending + [record])
             summary["csv_mirror"] = "updated"
         except (dashboard_exporter.DashboardExportError, OSError) as exc:
             summary["csv_mirror_error"] = str(exc)
