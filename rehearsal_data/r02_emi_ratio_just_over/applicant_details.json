@@ -1,0 +1,13 @@
+{
+  "application_id": "RH-2026-102",
+  "applicant_name": "Farhan Qureshi",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 280000,
+  "declared_monthly_income": 38000,
+  "existing_monthly_emi": 11000,
+  "proposed_monthly_emi": 8250,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 30,
+  "employer_name": "Silverline Logistics Pvt Ltd",
+  "account_number": "507723456789"
+}

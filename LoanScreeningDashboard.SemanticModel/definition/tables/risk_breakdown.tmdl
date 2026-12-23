@@ -1,0 +1,42 @@
+/// One row per risk category per application (from application_status.csv). Used for the 'risks by type' chart.
+table risk_breakdown
+	lineageTag: 45678a4f-810a-410b-a46b-aee5347da234
+
+	/// How many times a risk category was found across applications.
+	measure 'Risk Occurrences' = COUNTROWS ( risk_breakdown ) + 0
+		formatString: 0
+		lineageTag: 4de947e1-d542-45e9-b693-4f133cdb8e36
+
+	column 'Application ID'
+		dataType: string
+		lineageTag: 9d3522bc-082e-464f-b535-7b18dfa199d9
+		summarizeBy: none
+		sourceColumn: Application ID
+
+	column 'Eligibility Status'
+		dataType: string
+		lineageTag: a0e508c6-97e7-4050-afbf-08f23c811f3c
+		summarizeBy: none
+		sourceColumn: Eligibility Status
+
+	column 'Risk Category'
+		dataType: string
+		lineageTag: 650a5520-21b2-4e42-bb1c-cec90efc989e
+		summarizeBy: none
+		sourceColumn: Risk Category
+
+	partition risk_breakdown = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("D:\loan-pre-screener\dashboard\application_status.csv"),[Delimiter=",", Columns=28, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Selected = Table.SelectColumns(Headers, {"Application ID", "Eligibility Status", "Risk Categories"}),
+				    AsLists = Table.TransformColumns(Selected, {{"Risk Categories", each if _ = null or _ = "" then {} else Text.Split(_, "; "), type list}}),
+				    Expanded = Table.ExpandListColumn(AsLists, "Risk Categories"),
+				    NonBlank = Table.SelectRows(Expanded, each [Risk Categories] <> null and [Risk Categories] <> ""),
+				    Renamed = Table.RenameColumns(NonBlank, {{"Risk Categories", "Risk Category"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Application ID", type text}, {"Eligibility Status", type text}, {"Risk Category", type text}})
+				in
+				    Typed
+

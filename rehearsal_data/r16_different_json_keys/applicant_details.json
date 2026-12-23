@@ -1,0 +1,15 @@
+{
+  "app_ref": "RH-2026-116",
+  "name": "Ritika Sen",
+  "product": "Personal Loan",
+  "loan_amount": 210000,
+  "monthly_income": 41000,
+  "current_emi": 0,
+  "new_emi": 6500,
+  "employment": {
+    "type": "Salaried",
+    "months_with_employer": 34,
+    "employer": "Riverbend Foods Pvt Ltd"
+  },
+  "bank_account_no": "507766778899"
+}

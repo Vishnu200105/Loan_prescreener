@@ -1,0 +1,13 @@
+{
+  "application_id": "RH-2026-113",
+  "applicant_name": "Arvind Menon",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 400000,
+  "declared_monthly_income": 50000,
+  "existing_monthly_emi": 2000,
+  "proposed_monthly_emi": 10000,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 44,
+  "employer_name": "Northwind Analytics LLP",
+  "account_number": "408833445566"
+}

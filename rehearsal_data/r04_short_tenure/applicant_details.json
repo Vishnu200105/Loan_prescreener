@@ -1,0 +1,13 @@
+{
+  "application_id": "RH-2026-104",
+  "applicant_name": "Dev Malhotra",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 300000,
+  "declared_monthly_income": 72000,
+  "existing_monthly_emi": 0,
+  "proposed_monthly_emi": 12000,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 9,
+  "employer_name": "Brightpath Edtech Pvt Ltd",
+  "account_number": "507745678901"
+}

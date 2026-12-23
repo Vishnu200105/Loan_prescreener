@@ -1,0 +1,13 @@
+{
+  "application_id": "APP007",
+  "applicant_name": "Sneha Pillai",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 300000,
+  "declared_monthly_income": 45000,
+  "existing_monthly_emi": 8750,
+  "proposed_monthly_emi": 7000,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 24,
+  "employer_name": "Meridian Software Pvt Ltd",
+  "account_number": "000000010007"
+}

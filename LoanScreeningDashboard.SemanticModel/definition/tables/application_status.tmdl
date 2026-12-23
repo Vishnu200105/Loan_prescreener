@@ -1,0 +1,425 @@
+table application_status
+	lineageTag: 212ae18e-d608-47b0-b9d6-6474fefe90fe
+
+	/// Number of applications (latest run of each).
+	measure 'Applications Screened' = COUNTROWS ( application_status )
+		formatString: 0
+		displayFolder: Status
+		lineageTag: 86a8a390-ac8a-4843-a64d-6e9dcaf18146
+
+	measure 'Eligible Applications' = CALCULATE ( COUNTROWS ( application_status ), application_status[Eligibility Status] = "Eligible" ) + 0
+		formatString: 0
+		displayFolder: Status
+		lineageTag: 68e7a0cf-3781-4588-8fdb-9a1f408d9812
+
+	measure 'Not Eligible Applications' = CALCULATE ( COUNTROWS ( application_status ), application_status[Eligibility Status] = "Not eligible" ) + 0
+		formatString: 0
+		displayFolder: Status
+		lineageTag: 7421c7ca-5d81-4ce2-85c1-a3034f770c40
+
+	/// Applications sent to a credit officer for manual review.
+	measure 'Refer Applications' = CALCULATE ( COUNTROWS ( application_status ), application_status[Eligibility Status] = "Refer" ) + 0
+		formatString: 0
+		displayFolder: Status
+		lineageTag: 9b92c778-02fd-4656-b2f8-774625712c10
+
+	measure 'Eligible %' = DIVIDE ( [Eligible Applications], [Applications Screened] )
+		formatString: 0.0%
+		displayFolder: Status
+		lineageTag: 0d10b252-62e8-475b-8210-bc471a71cc86
+
+	measure 'Not Eligible %' = DIVIDE ( [Not Eligible Applications], [Applications Screened] )
+		formatString: 0.0%
+		displayFolder: Status
+		lineageTag: 39c5d885-87e5-4656-b4bb-4c960dc6769e
+
+	measure 'Refer %' = DIVIDE ( [Refer Applications], [Applications Screened] )
+		formatString: 0.0%
+		displayFolder: Status
+		lineageTag: 4e4bd0a4-79c0-4ea3-8171-7cc785ddf454
+
+	measure 'Applications With Missing Documents' = CALCULATE ( COUNTROWS ( application_status ), application_status[Missing Document Count] > 0 ) + 0
+		formatString: 0
+		displayFolder: Documents
+		lineageTag: 0f7455b8-2a56-412b-a4cc-8d6bcd36ecc4
+
+	measure 'Missing Documents Found' = SUM ( application_status[Missing Document Count] ) + 0
+		formatString: 0
+		displayFolder: Documents
+		lineageTag: 103ea233-3de9-4312-b7e3-6c23ffcba53c
+
+	measure 'Applications With Risks' = CALCULATE ( COUNTROWS ( application_status ), application_status[Risk Count] > 0 ) + 0
+		formatString: 0
+		displayFolder: Risks
+		lineageTag: 98f911ed-5837-46ca-ae34-e9a25bf828be
+
+	measure 'Total Requested Amount' = SUM ( application_status[Requested Loan Amount] )
+		formatString: "₹"#,0
+		displayFolder: Loan amounts
+		lineageTag: d0c2b510-5699-44e3-b2e1-e6d3d2cc9ca5
+
+	measure 'Eligible Requested Amount' = CALCULATE ( SUM ( application_status[Requested Loan Amount] ), application_status[Eligibility Status] = "Eligible" ) + 0
+		formatString: "₹"#,0
+		displayFolder: Loan amounts
+		lineageTag: 1b6ed649-2075-4bb0-b4ca-6f761e581899
+
+	measure 'Avg Requested Amount' = AVERAGE ( application_status[Requested Loan Amount] )
+		formatString: "₹"#,0
+		displayFolder: Loan amounts
+		lineageTag: 0b168a51-70cd-4966-87dd-6cf1958e58e8
+
+	/// Verified incomes only; applications whose income could not be verified are left out.
+	measure 'Avg Net Monthly Income' = AVERAGE ( application_status[Net Monthly Income] )
+		formatString: "₹"#,0
+		displayFolder: Financials
+		lineageTag: edc248c1-8ba5-44bb-b197-48830634652c
+
+	measure 'Avg EMI To Income Ratio' = DIVIDE ( AVERAGE ( application_status[EMI To Income Ratio Pct] ), 100 )
+		formatString: 0.0%
+		displayFolder: Financials
+		lineageTag: 6f2da5c5-df34-4be9-9172-5d1a721ab28e
+
+	measure 'Last Screened At' = MAX ( application_status[Screened At] )
+		formatString: dd mmm yyyy hh:nn
+		displayFolder: Status
+		lineageTag: 07c6b8a8-6f62-49e0-935a-e80e704bfaae
+
+	/// Light background colour for a screening flag (conditional formatting).
+	measure 'Status Colour' = SWITCH ( SELECTEDVALUE ( application_status[Eligibility Status] ), "Eligible", "#DCFCE7", "Not eligible", "#FEE2E2", "Refer", "#FEF3C7" )
+		displayFolder: Formatting
+		lineageTag: 66b1c8bd-21fb-4f4b-9e78-8cea454581fd
+
+	/// Strong text colour for the selected application's flag.
+	measure 'Selected Flag Colour' = SWITCH ( SELECTEDVALUE ( application_status[Eligibility Status] ), "Eligible", "#15803D", "Not eligible", "#B91C1C", "Refer", "#B45309", "#6B7280" )
+		displayFolder: Formatting
+		lineageTag: aaa0aa0d-1e47-4152-abea-bc2482ac1c33
+
+	measure 'Selected Application' = SELECTEDVALUE ( application_status[Application ID], "Select one application" )
+		displayFolder: Application detail
+		lineageTag: eb60bc31-90c4-4f9a-b38a-5244b4b1965f
+
+	measure 'Selected Flag' = SELECTEDVALUE ( application_status[Eligibility Status], "—" )
+		displayFolder: Application detail
+		lineageTag: 450c313e-5663-4cbc-8b92-a8c010671636
+
+	measure 'Selected Reason' = IF ( HASONEVALUE ( application_status[Application ID] ), SELECTEDVALUE ( application_status[Screening Reason] ), "Select one application to see the reason for its flag." )
+		displayFolder: Application detail
+		lineageTag: 66379afa-1044-4afa-862d-0f63685c214a
+
+	measure 'Selected Missing Documents' = IF ( HASONEVALUE ( application_status[Application ID] ), VAR docs = SELECTEDVALUE ( application_status[Missing Documents] ) RETURN IF ( LEN ( docs ) = 0, "None", docs ), "—" )
+		displayFolder: Application detail
+		lineageTag: 76f18cbf-be26-408e-b306-568af0cfdb45
+
+	measure 'Selected Risks' = IF ( HASONEVALUE ( application_status[Application ID] ), VAR risks = SELECTEDVALUE ( application_status[Risk Categories] ) RETURN IF ( LEN ( risks ) = 0, "None", risks ), "—" )
+		displayFolder: Application detail
+		lineageTag: a2e2caae-1adb-42b2-ba1e-bfe7afaa928a
+
+	measure 'Selected Requested Amount' = IF ( HASONEVALUE ( application_status[Application ID] ), SUM ( application_status[Requested Loan Amount] ) )
+		formatString: "₹"#,0
+		displayFolder: Application detail
+		lineageTag: c1ad46cb-2894-4799-adca-75ddaedb4f13
+
+	/// Blank when the income could not be verified.
+	measure 'Selected Net Monthly Income' = IF ( HASONEVALUE ( application_status[Application ID] ), SUM ( application_status[Net Monthly Income] ) )
+		formatString: "₹"#,0
+		displayFolder: Application detail
+		lineageTag: dfb2fb36-d079-4ee9-be9f-747dff941704
+
+	measure 'Selected Existing EMI' = IF ( HASONEVALUE ( application_status[Application ID] ), SUM ( application_status[Existing EMI] ) )
+		formatString: "₹"#,0
+		displayFolder: Application detail
+		lineageTag: e44f75a9-1e19-4935-a726-6ce6a7864dc0
+
+	measure 'Selected Proposed EMI' = IF ( HASONEVALUE ( application_status[Application ID] ), SUM ( application_status[Proposed EMI] ) )
+		formatString: "₹"#,0
+		displayFolder: Application detail
+		lineageTag: c758a998-739e-467f-89a1-1d39f1417455
+
+	measure 'Selected EMI To Income Ratio' = IF ( HASONEVALUE ( application_status[Application ID] ), DIVIDE ( SUM ( application_status[EMI To Income Ratio Pct] ), 100 ) )
+		formatString: 0.0%
+		displayFolder: Application detail
+		lineageTag: e383869b-d1b9-4f30-802a-1e567d7ce964
+
+	measure 'Selected Tenure Months' = IF ( HASONEVALUE ( application_status[Application ID] ), SUM ( application_status[Employment Tenure Months] ) )
+		formatString: 0
+		displayFolder: Application detail
+		lineageTag: bdef1218-6d7a-49e0-9e46-3cb685654467
+
+	measure 'Selected Total Tokens' = IF ( HASONEVALUE ( application_status[Application ID] ), SUM ( application_status[Total Tokens] ) )
+		formatString: #,0
+		displayFolder: Application detail
+		lineageTag: 8880fe2c-3c5d-4756-940d-d0479fa1762f
+
+	measure 'Selected Processing Seconds' = IF ( HASONEVALUE ( application_status[Application ID] ), SUM ( application_status[Processing Time Seconds] ) )
+		formatString: 0.0
+		displayFolder: Application detail
+		lineageTag: eecf8dbd-4439-4728-acf5-8028b4d71686
+
+	measure 'Selected Screened At' = IF ( HASONEVALUE ( application_status[Application ID] ), MAX ( application_status[Screened At] ) )
+		formatString: dd mmm yyyy hh:nn
+		displayFolder: Application detail
+		lineageTag: a7c76728-8acb-4d01-a383-28847d176543
+
+	/// EMI-to-income ratio as a plain number (40 = 40%), for the scatter chart axis.
+	measure 'Avg EMI To Income Ratio Pct' = AVERAGE ( application_status[EMI To Income Ratio Pct] )
+		formatString: 0.0
+		displayFolder: Financials
+		lineageTag: 5ef66cf8-8269-4d17-ae5a-7db80bc8a07a
+
+	column 'Run ID'
+		dataType: string
+		lineageTag: fafa6452-e585-4b97-86e4-e43305dfc1a1
+		summarizeBy: none
+		sourceColumn: Run ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Application ID'
+		dataType: string
+		lineageTag: 453d63fd-2d66-4569-9cbf-bd444cb4d7c8
+		summarizeBy: none
+		sourceColumn: Application ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Screened At'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: fe6105cf-0dd4-4420-b35f-1d7098165e25
+		summarizeBy: none
+		sourceColumn: Screened At
+
+		variation Variation
+			isDefault
+			relationship: 60f410b5-8a1d-46fc-a5c4-feafa560ec7a
+			defaultHierarchy: LocalDateTable_64c46805-69bc-41f9-8416-b047b10ced1b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Loan Type'
+		dataType: string
+		lineageTag: 5caa36b4-0831-4c66-a26c-d5535c2c554d
+		summarizeBy: none
+		sourceColumn: Loan Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Requested Loan Amount'
+		dataType: int64
+		formatString: #,0
+		lineageTag: be9ffe12-36b8-4851-9c35-a43ddd75636b
+		summarizeBy: sum
+		sourceColumn: Requested Loan Amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 5fb84e56-a43b-4942-8e26-5a5d42134b68
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Net Monthly Income'
+		dataType: int64
+		formatString: #,0
+		lineageTag: b858a15b-c051-4eb6-ba49-51b9eedcfbaa
+		summarizeBy: sum
+		sourceColumn: Net Monthly Income
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Existing EMI'
+		dataType: int64
+		formatString: 0
+		lineageTag: c6fbc8e0-8cdc-4e39-b375-3979396cf9c8
+		summarizeBy: sum
+		sourceColumn: Existing EMI
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Proposed EMI'
+		dataType: int64
+		formatString: 0
+		lineageTag: fbe98cef-c273-4f86-bde7-faad6aa5ccae
+		summarizeBy: sum
+		sourceColumn: Proposed EMI
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'EMI To Income Ratio Pct'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 1c55582e-f289-4c90-acc4-9ac8b7e0df8b
+		summarizeBy: average
+		sourceColumn: EMI To Income Ratio Pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Employment Tenure Months'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a99257a-d53c-4628-bda1-39ce96e34b08
+		summarizeBy: average
+		sourceColumn: Employment Tenure Months
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Eligibility Status'
+		dataType: string
+		lineageTag: 0f0e3e3a-9839-430f-866e-57fc78a1aff6
+		summarizeBy: none
+		sourceColumn: Eligibility Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Screening Reason'
+		dataType: string
+		lineageTag: 1a0ae1d5-330d-4007-879b-8709b4b6a3a5
+		summarizeBy: none
+		sourceColumn: Screening Reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Missing Documents'
+		dataType: string
+		lineageTag: 986cd603-a846-47f8-9ce2-aaac02b9edf0
+		summarizeBy: none
+		sourceColumn: Missing Documents
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Missing Document Count'
+		dataType: int64
+		formatString: 0
+		lineageTag: 61af544a-77ed-4471-a17a-12942b995dff
+		summarizeBy: sum
+		sourceColumn: Missing Document Count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unreadable Documents'
+		dataType: string
+		lineageTag: 2cb8e670-ba4d-4022-a58a-1023c6e968c7
+		summarizeBy: none
+		sourceColumn: Unreadable Documents
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Risk Categories'
+		dataType: string
+		lineageTag: 0fd4b945-f3bd-4fdb-8bea-2443eaa6dab7
+		summarizeBy: none
+		sourceColumn: Risk Categories
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Risk Count'
+		dataType: int64
+		formatString: 0
+		lineageTag: 150ce812-a0fb-4308-86fb-5831f5b6ef8d
+		summarizeBy: sum
+		sourceColumn: Risk Count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Execution Mode'
+		dataType: string
+		lineageTag: a7186cf3-6c1e-4f3c-8986-0e155c91976b
+		summarizeBy: none
+		sourceColumn: Execution Mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'AI Model'
+		dataType: string
+		lineageTag: 4c93ca55-c467-43c0-835c-b77d454481c8
+		summarizeBy: none
+		sourceColumn: AI Model
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Input Tokens'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6ae8d1c0-e1ce-4532-83e7-d684a4ec1dd4
+		summarizeBy: sum
+		sourceColumn: Input Tokens
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Output Tokens'
+		dataType: int64
+		formatString: 0
+		lineageTag: 17786094-eb5a-4bf8-9794-4e6320049032
+		summarizeBy: sum
+		sourceColumn: Output Tokens
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Tokens'
+		dataType: int64
+		formatString: 0
+		lineageTag: 479190b6-319d-4658-b974-cd6bc5b60dd9
+		summarizeBy: sum
+		sourceColumn: Total Tokens
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Processing Time Seconds'
+		dataType: double
+		lineageTag: fcf994e0-de6a-4678-9ed9-36ce5409362a
+		summarizeBy: sum
+		sourceColumn: Processing Time Seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Record Source'
+		dataType: string
+		lineageTag: d0472011-d3b8-4b28-8172-bf3bb28b8a12
+		summarizeBy: none
+		sourceColumn: Record Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Policy Version'
+		dataType: string
+		formatString: 0
+		lineageTag: de473ec2-e4a0-4521-9a22-310adda7b85e
+		summarizeBy: none
+		sourceColumn: Policy Version
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Prompt Version'
+		dataType: string
+		lineageTag: 5c3a34ac-25c9-4dd9-9d83-06f330ddbd80
+		summarizeBy: none
+		sourceColumn: Prompt Version
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Estimated Cost INR'
+		dataType: double
+		formatString: 0.0000
+		lineageTag: e4d516a8-d66f-466b-b426-3ae76c5cccae
+		summarizeBy: sum
+		sourceColumn: Estimated Cost INR
+
+		annotation SummarizationSetBy = Automatic
+
+	partition application_status = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("D:\loan-pre-screener\dashboard\application_status.csv"),[Delimiter=",", Columns=28, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Run ID", type text}, {"Application ID", type text}, {"Screened At", type datetime}, {"Loan Type", type text}, {"Requested Loan Amount", Int64.Type}, {"Currency", type text}, {"Net Monthly Income", Int64.Type}, {"Existing EMI", Int64.Type}, {"Proposed EMI", Int64.Type}, {"EMI To Income Ratio Pct", type number}, {"Employment Tenure Months", Int64.Type}, {"Eligibility Status", type text}, {"Screening Reason", type text}, {"Missing Documents", type text}, {"Missing Document Count", Int64.Type}, {"Unreadable Documents", type text}, {"Risk Categories", type text}, {"Risk Count", Int64.Type}, {"Execution Mode", type text}, {"AI Model", type text}, {"Input Tokens", Int64.Type}, {"Output Tokens", Int64.Type}, {"Total Tokens", Int64.Type}, {"Processing Time Seconds", type number}, {"Record Source", type text}, {"Policy Version", type text}, {"Prompt Version", type text}, {"Estimated Cost INR", type number}}, "en-US")
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,13 @@
+{
+  "application_id": "APP005",
+  "applicant_name": "Divya Iyer",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 250000,
+  "declared_monthly_income": 50000,
+  "existing_monthly_emi": 9000,
+  "proposed_monthly_emi": 6000,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 6,
+  "employer_name": "Brightline Media Pvt Ltd",
+  "account_number": "000000010005"
+}

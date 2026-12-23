@@ -1,0 +1,269 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "us_runs",
+  "position": {
+    "x": 16,
+    "y": 488,
+    "z": 16,
+    "height": 216,
+    "width": 1248,
+    "tabOrder": 16
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "screening_history"
+                    }
+                  },
+                  "Property": "Screened At"
+                }
+              },
+              "queryRef": "screening_history.Screened At",
+              "nativeQueryRef": "Screened At",
+              "displayName": "Screened at"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "screening_history"
+                    }
+                  },
+                  "Property": "Application ID"
+                }
+              },
+              "queryRef": "screening_history.Application ID",
+              "nativeQueryRef": "Application ID",
+              "displayName": "Application"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "screening_history"
+                    }
+                  },
+                  "Property": "Eligibility Status"
+                }
+              },
+              "queryRef": "screening_history.Eligibility Status",
+              "nativeQueryRef": "Eligibility Status",
+              "displayName": "Flag"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "screening_history"
+                    }
+                  },
+                  "Property": "Prompt Version"
+                }
+              },
+              "queryRef": "screening_history.Prompt Version",
+              "nativeQueryRef": "Prompt Version",
+              "displayName": "Prompt version"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "screening_history"
+                    }
+                  },
+                  "Property": "Input Tokens"
+                }
+              },
+              "queryRef": "screening_history.Input Tokens",
+              "nativeQueryRef": "Input Tokens",
+              "displayName": "Input tokens"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "screening_history"
+                    }
+                  },
+                  "Property": "Output Tokens"
+                }
+              },
+              "queryRef": "screening_history.Output Tokens",
+              "nativeQueryRef": "Output Tokens",
+              "displayName": "Output tokens"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "screening_history"
+                    }
+                  },
+                  "Property": "Total Tokens"
+                }
+              },
+              "queryRef": "screening_history.Total Tokens",
+              "nativeQueryRef": "Total Tokens",
+              "displayName": "Total tokens"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "screening_history"
+                    }
+                  },
+                  "Property": "Estimated Cost INR"
+                }
+              },
+              "queryRef": "screening_history.Estimated Cost INR",
+              "nativeQueryRef": "Estimated Cost INR",
+              "displayName": "Est. cost (INR)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "screening_history"
+                    }
+                  },
+                  "Property": "Processing Time Seconds"
+                }
+              },
+              "queryRef": "screening_history.Processing Time Seconds",
+              "nativeQueryRef": "Processing Time Seconds",
+              "displayName": "Seconds"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "screening_history"
+                    }
+                  },
+                  "Property": "Record Source"
+                }
+              },
+              "queryRef": "screening_history.Record Source",
+              "nativeQueryRef": "Record Source",
+              "displayName": "Source"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "screening_history"
+                        }
+                      },
+                      "Property": "Run Status Colour"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "screening_history.Eligibility Status"
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Screening run history'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

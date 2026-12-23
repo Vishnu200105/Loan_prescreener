@@ -1,0 +1,19 @@
+relationship 60f410b5-8a1d-46fc-a5c4-feafa560ec7a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: application_status.'Screened At'
+	toColumn: LocalDateTable_64c46805-69bc-41f9-8416-b047b10ced1b.Date
+
+relationship cc62169d-1211-402c-b2cd-c8ee2020d175
+	joinOnDateBehavior: datePartOnly
+	fromColumn: screening_history.'Screened At'
+	toColumn: LocalDateTable_f2799027-9161-474d-bec8-4d335316b8b5.Date
+
+relationship AutoDetected_9fdc4486-15c0-473b-a732-c629127915b8
+	fromColumn: screening_history.'Application ID'
+	toColumn: application_status.'Application ID'
+
+relationship 'risk_breakdown_Application ID_application_status_Application ID'
+	crossFilteringBehavior: bothDirections
+	fromColumn: risk_breakdown.'Application ID'
+	toColumn: application_status.'Application ID'
+

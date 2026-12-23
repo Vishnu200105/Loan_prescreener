@@ -1,0 +1,13 @@
+{
+  "application_id": "RH-2026-111",
+  "applicant_name": "Siddharth Rao",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 220000,
+  "declared_monthly_income": 44000,
+  "existing_monthly_emi": 0,
+  "proposed_monthly_emi": 7000,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 28,
+  "employer_name": "Brightpath Edtech Pvt Ltd",
+  "account_number": "408811223344"
+}

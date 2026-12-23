@@ -1,0 +1,423 @@
+table screening_history
+	lineageTag: 4e255636-eadc-41e9-80d8-61c40e57de79
+
+	/// Every unique screening run, including repeats of the same application.
+	measure 'Screening Runs' = COUNTROWS ( screening_history )
+		formatString: 0
+		displayFolder: Runs
+		lineageTag: a2b3a694-9ad6-49a2-9657-fa4bc5fc6df2
+
+	measure 'AI Screening Runs' = CALCULATE ( COUNTROWS ( screening_history ), NOT ISBLANK ( screening_history[Total Tokens] ) ) + 0
+		formatString: 0
+		displayFolder: Runs
+		lineageTag: dc1e2784-f4ee-43bb-8c3c-6e7010f8a35e
+
+	measure 'Total Tokens Used' = SUM ( screening_history[Total Tokens] )
+		formatString: #,0
+		displayFolder: AI usage
+		lineageTag: 039e7a44-d74b-4f1c-b388-375ee38688ee
+
+	/// Average total tokens (extraction + summary) per AI run. Baseline for the 30% cost reduction.
+	measure 'Avg Tokens per Run' = AVERAGE ( screening_history[Total Tokens] )
+		formatString: #,0
+		displayFolder: AI usage
+		lineageTag: 5e47badb-4afe-4289-8b99-8d4190ce2e4e
+
+	measure 'Avg Input Tokens per Run' = AVERAGE ( screening_history[Input Tokens] )
+		formatString: #,0
+		displayFolder: AI usage
+		lineageTag: 7ef51b50-432c-44df-a17f-a4389b229428
+
+	measure 'Avg Output Tokens per Run' = AVERAGE ( screening_history[Output Tokens] )
+		formatString: #,0
+		displayFolder: AI usage
+		lineageTag: 929419c2-e766-4d1b-b4d0-9eabfd0b6ecd
+
+	measure 'Avg Processing Seconds' = AVERAGE ( screening_history[Processing Time Seconds] )
+		formatString: 0.0
+		displayFolder: Performance
+		lineageTag: 2b8d3b6a-d8ed-4edb-b082-f99a3ffde343
+
+	measure 'Last Run At' = MAX ( screening_history[Screened At] )
+		formatString: dd mmm yyyy hh:nn
+		displayFolder: Runs
+		lineageTag: 29851601-221e-41fc-bca1-26191f0a586a
+
+	/// Light background colour for a run's screening flag (conditional formatting).
+	measure 'Run Status Colour' = SWITCH ( SELECTEDVALUE ( screening_history[Eligibility Status] ), "Eligible", "#DCFCE7", "Not eligible", "#FEE2E2", "Refer", "#FEF3C7" )
+		displayFolder: Formatting
+		lineageTag: 6d1c50df-e0f4-479d-b892-46051b7e10f7
+
+	/// Estimated AI cost of all runs at the list prices in config/ai_pricing.json.
+	measure 'Total Estimated Cost INR' = SUM ( screening_history[Estimated Cost INR] )
+		formatString: ₹#,0.00
+		displayFolder: Cost
+		lineageTag: 54b8bbf0-9cc0-4350-bf88-4b49468a6ba6
+
+	/// Estimated AI cost per screening run.
+	measure 'Avg Cost per Run INR' = AVERAGE ( screening_history[Estimated Cost INR] )
+		formatString: ₹0.0000
+		displayFolder: Cost
+		lineageTag: f3c43ca2-db72-47ce-9e15-625e88d032b1
+
+	/// Benchmark: average estimated cost of the latest version 1.0 run, over applications that have runs in BOTH prompt versions (like-for-like with the optimised figure).
+	measure 'Baseline Avg Cost per Run INR' =
+			VAR BenchmarkApps =
+			    FILTER (
+			        VALUES ( screening_history[Application ID] ),
+			        CALCULATE ( COUNTROWS ( screening_history ), screening_history[Prompt Version] = "1.0 (baseline)" ) > 0
+			            && CALCULATE ( COUNTROWS ( screening_history ), screening_history[Prompt Version] = "2.0 (optimised)" ) > 0
+			    )
+			RETURN
+			    AVERAGEX (
+			        BenchmarkApps,
+			        VAR LatestRun = CALCULATE ( MAX ( screening_history[Screened At] ), screening_history[Prompt Version] = "1.0 (baseline)" )
+			        RETURN
+			            CALCULATE (
+			                AVERAGE ( screening_history[Estimated Cost INR] ),
+			                screening_history[Prompt Version] = "1.0 (baseline)",
+			                screening_history[Screened At] = LatestRun
+			            )
+			    )
+		formatString: ₹0.0000
+		displayFolder: Cost
+		lineageTag: 7cf94858-3b96-417b-b48b-9cf6ca883865
+
+	/// Benchmark: average estimated cost of the latest version 2.0 run, over applications that have runs in BOTH prompt versions (like-for-like with the baseline figure).
+	measure 'Optimised Avg Cost per Run INR' =
+			VAR BenchmarkApps =
+			    FILTER (
+			        VALUES ( screening_history[Application ID] ),
+			        CALCULATE ( COUNTROWS ( screening_history ), screening_history[Prompt Version] = "1.0 (baseline)" ) > 0
+			            && CALCULATE ( COUNTROWS ( screening_history ), screening_history[Prompt Version] = "2.0 (optimised)" ) > 0
+			    )
+			RETURN
+			    AVERAGEX (
+			        BenchmarkApps,
+			        VAR LatestRun = CALCULATE ( MAX ( screening_history[Screened At] ), screening_history[Prompt Version] = "2.0 (optimised)" )
+			        RETURN
+			            CALCULATE (
+			                AVERAGE ( screening_history[Estimated Cost INR] ),
+			                screening_history[Prompt Version] = "2.0 (optimised)",
+			                screening_history[Screened At] = LatestRun
+			            )
+			    )
+		formatString: ₹0.0000
+		displayFolder: Cost
+		lineageTag: 243225eb-d6df-4e74-a534-3d1bcf030531
+
+	/// Like-for-like cut in cost per application, version 2.0 against 1.0, over applications screened with both (latest run of each). Target: at least 30%.
+	measure 'Cost Reduction Pct' = DIVIDE ( [Baseline Avg Cost per Run INR] - [Optimised Avg Cost per Run INR], [Baseline Avg Cost per Run INR] )
+		formatString: 0.0%
+		displayFolder: Cost
+		lineageTag: 50cf4913-a396-4a77-9167-38f74748b351
+
+	/// Benchmark: average total tokens of the latest version 1.0 run, over applications that have runs in BOTH prompt versions.
+	measure 'Baseline Avg Tokens per Run' =
+			VAR BenchmarkApps =
+			    FILTER (
+			        VALUES ( screening_history[Application ID] ),
+			        CALCULATE ( COUNTROWS ( screening_history ), screening_history[Prompt Version] = "1.0 (baseline)" ) > 0
+			            && CALCULATE ( COUNTROWS ( screening_history ), screening_history[Prompt Version] = "2.0 (optimised)" ) > 0
+			    )
+			RETURN
+			    AVERAGEX (
+			        BenchmarkApps,
+			        VAR LatestRun = CALCULATE ( MAX ( screening_history[Screened At] ), screening_history[Prompt Version] = "1.0 (baseline)" )
+			        RETURN
+			            CALCULATE (
+			                AVERAGE ( screening_history[Total Tokens] ),
+			                screening_history[Prompt Version] = "1.0 (baseline)",
+			                screening_history[Screened At] = LatestRun
+			            )
+			    )
+		formatString: #,0
+		displayFolder: Cost
+		lineageTag: f8ac509f-5648-4c29-935f-b7a4f51b7772
+
+	/// Benchmark: average total tokens of the latest version 2.0 run, over applications that have runs in BOTH prompt versions.
+	measure 'Optimised Avg Tokens per Run' =
+			VAR BenchmarkApps =
+			    FILTER (
+			        VALUES ( screening_history[Application ID] ),
+			        CALCULATE ( COUNTROWS ( screening_history ), screening_history[Prompt Version] = "1.0 (baseline)" ) > 0
+			            && CALCULATE ( COUNTROWS ( screening_history ), screening_history[Prompt Version] = "2.0 (optimised)" ) > 0
+			    )
+			RETURN
+			    AVERAGEX (
+			        BenchmarkApps,
+			        VAR LatestRun = CALCULATE ( MAX ( screening_history[Screened At] ), screening_history[Prompt Version] = "2.0 (optimised)" )
+			        RETURN
+			            CALCULATE (
+			                AVERAGE ( screening_history[Total Tokens] ),
+			                screening_history[Prompt Version] = "2.0 (optimised)",
+			                screening_history[Screened At] = LatestRun
+			            )
+			    )
+		formatString: #,0
+		displayFolder: Cost
+		lineageTag: d9bc8f09-eb9c-4516-b604-8721e45c703a
+
+	/// Like-for-like cut in tokens per application, version 2.0 against 1.0, over applications screened with both (latest run of each).
+	measure 'Token Reduction Pct' = DIVIDE ( [Baseline Avg Tokens per Run] - [Optimised Avg Tokens per Run], [Baseline Avg Tokens per Run] )
+		formatString: 0.0%
+		displayFolder: Cost
+		lineageTag: fcfdc277-3d9b-4dda-a167-97647af4a53d
+
+	column 'Run ID'
+		dataType: string
+		lineageTag: 74bf301a-d6b9-4bf7-914b-06f1bfb34e84
+		summarizeBy: none
+		sourceColumn: Run ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Application ID'
+		dataType: string
+		lineageTag: f4089d2a-f17b-4ff0-ba76-90a2a5c94a23
+		summarizeBy: none
+		sourceColumn: Application ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Screened At'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: e318c9fc-06a4-474a-98ae-439fffcf8a0e
+		summarizeBy: none
+		sourceColumn: Screened At
+
+		variation Variation
+			isDefault
+			relationship: cc62169d-1211-402c-b2cd-c8ee2020d175
+			defaultHierarchy: LocalDateTable_f2799027-9161-474d-bec8-4d335316b8b5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Loan Type'
+		dataType: string
+		lineageTag: 8690e694-ecbf-4bbe-bbd0-2c33fdf73de8
+		summarizeBy: none
+		sourceColumn: Loan Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Requested Loan Amount'
+		dataType: int64
+		formatString: #,0
+		lineageTag: a97d011a-3592-4aef-824d-ecc3dfffd954
+		summarizeBy: sum
+		sourceColumn: Requested Loan Amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 49af0bfc-8851-42d6-bd1d-22ff867fb960
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Net Monthly Income'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 0991ef07-80d1-4580-9b8e-1617572d6e87
+		summarizeBy: sum
+		sourceColumn: Net Monthly Income
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Existing EMI'
+		dataType: int64
+		formatString: 0
+		lineageTag: a7e116a0-5e44-473a-afbd-01dfbf7f9f37
+		summarizeBy: sum
+		sourceColumn: Existing EMI
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Proposed EMI'
+		dataType: int64
+		formatString: 0
+		lineageTag: 301e77a1-87f3-4404-b5b7-71a2a03eefd8
+		summarizeBy: sum
+		sourceColumn: Proposed EMI
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'EMI To Income Ratio Pct'
+		dataType: double
+		formatString: 0.0
+		lineageTag: a478c9c3-4ea9-4a2a-b679-5873aa291959
+		summarizeBy: average
+		sourceColumn: EMI To Income Ratio Pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Employment Tenure Months'
+		dataType: int64
+		formatString: 0
+		lineageTag: 77996267-f6c5-4753-8ad0-5fbb8d0407f7
+		summarizeBy: average
+		sourceColumn: Employment Tenure Months
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Eligibility Status'
+		dataType: string
+		lineageTag: 2d1d111b-e66f-4c5c-9950-e9b865ddadb9
+		summarizeBy: none
+		sourceColumn: Eligibility Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Screening Reason'
+		dataType: string
+		lineageTag: 3d7c2cc0-0114-4419-a47e-e5b5bfbae2aa
+		summarizeBy: none
+		sourceColumn: Screening Reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Missing Documents'
+		dataType: string
+		lineageTag: a4f00bd6-03f7-445d-931a-bceaf17b05a4
+		summarizeBy: none
+		sourceColumn: Missing Documents
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Missing Document Count'
+		dataType: int64
+		formatString: 0
+		lineageTag: 1fb5e690-c5a7-4adc-9dc7-62e67e2d2022
+		summarizeBy: sum
+		sourceColumn: Missing Document Count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unreadable Documents'
+		dataType: string
+		lineageTag: 25906282-e413-4649-b911-3da5bfb7c8fc
+		summarizeBy: none
+		sourceColumn: Unreadable Documents
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Risk Categories'
+		dataType: string
+		lineageTag: f1e3ed5a-673d-4520-af24-7e8f051755a6
+		summarizeBy: none
+		sourceColumn: Risk Categories
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Risk Count'
+		dataType: int64
+		formatString: 0
+		lineageTag: a1aebb3e-d57e-461b-8a09-f5fc62829e13
+		summarizeBy: sum
+		sourceColumn: Risk Count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Execution Mode'
+		dataType: string
+		lineageTag: 85640383-c2a8-4712-b19c-65dac9ca2585
+		summarizeBy: none
+		sourceColumn: Execution Mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'AI Model'
+		dataType: string
+		lineageTag: b512faa0-d8fe-4574-9782-6f8adc4fa659
+		summarizeBy: none
+		sourceColumn: AI Model
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Input Tokens'
+		dataType: int64
+		formatString: 0
+		lineageTag: f9f0badd-4f90-4912-b81b-7dbadd682028
+		summarizeBy: sum
+		sourceColumn: Input Tokens
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Output Tokens'
+		dataType: int64
+		formatString: 0
+		lineageTag: 53e12d22-3671-42ec-a6fc-a65e28414a02
+		summarizeBy: sum
+		sourceColumn: Output Tokens
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Tokens'
+		dataType: int64
+		formatString: 0
+		lineageTag: 17c16aee-a1e8-4f0b-aa6a-739fcb040f0e
+		summarizeBy: sum
+		sourceColumn: Total Tokens
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Processing Time Seconds'
+		dataType: double
+		lineageTag: 24688460-f683-4fcf-91db-05c2e2752e4f
+		summarizeBy: sum
+		sourceColumn: Processing Time Seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Record Source'
+		dataType: string
+		lineageTag: 09fb9d1f-5480-4360-8770-adb8bbe5db8a
+		summarizeBy: none
+		sourceColumn: Record Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Policy Version'
+		dataType: string
+		formatString: 0
+		lineageTag: 85125337-2b35-4e56-a096-02221329c096
+		summarizeBy: none
+		sourceColumn: Policy Version
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Prompt Version'
+		dataType: string
+		lineageTag: 06dbae2c-35d5-47ad-b1e7-fdc8dd93344c
+		summarizeBy: none
+		sourceColumn: Prompt Version
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Estimated Cost INR'
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 59a87cca-48d7-437a-8de4-92f9244a07d6
+		summarizeBy: sum
+		sourceColumn: Estimated Cost INR
+
+		annotation SummarizationSetBy = Automatic
+
+	partition screening_history = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("D:\loan-pre-screener\dashboard\screening_history.csv"),[Delimiter=",", Columns=28, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Run ID", type text}, {"Application ID", type text}, {"Screened At", type datetime}, {"Loan Type", type text}, {"Requested Loan Amount", Int64.Type}, {"Currency", type text}, {"Net Monthly Income", Int64.Type}, {"Existing EMI", Int64.Type}, {"Proposed EMI", Int64.Type}, {"EMI To Income Ratio Pct", type number}, {"Employment Tenure Months", Int64.Type}, {"Eligibility Status", type text}, {"Screening Reason", type text}, {"Missing Documents", type text}, {"Missing Document Count", Int64.Type}, {"Unreadable Documents", type text}, {"Risk Categories", type text}, {"Risk Count", Int64.Type}, {"Execution Mode", type text}, {"AI Model", type text}, {"Input Tokens", Int64.Type}, {"Output Tokens", Int64.Type}, {"Total Tokens", Int64.Type}, {"Processing Time Seconds", type number}, {"Record Source", type text}, {"Policy Version", type text}, {"Prompt Version", type text}, {"Estimated Cost INR", type number}}, "en-US")
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

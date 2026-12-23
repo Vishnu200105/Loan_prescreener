@@ -1,0 +1,9 @@
+pypdf==7.3.1
+python-dotenv==1.2.4
+streamlit==1.40.2
+reportlab==4.2.5
+pytest==8.3.4
+
+# AI provider integration (Google Gemini)
+google-genai==3.9.0
+pydantic==2.14.4

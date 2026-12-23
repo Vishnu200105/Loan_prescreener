@@ -1,0 +1,256 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "ov_applications",
+  "position": {
+    "x": 16,
+    "y": 488,
+    "z": 16,
+    "height": 216,
+    "width": 1248,
+    "tabOrder": 16
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "application_status"
+                    }
+                  },
+                  "Property": "Application ID"
+                }
+              },
+              "queryRef": "application_status.Application ID",
+              "nativeQueryRef": "Application ID",
+              "displayName": "Application"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "application_status"
+                    }
+                  },
+                  "Property": "Eligibility Status"
+                }
+              },
+              "queryRef": "application_status.Eligibility Status",
+              "nativeQueryRef": "Eligibility Status",
+              "displayName": "Flag"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "application_status"
+                    }
+                  },
+                  "Property": "Loan Type"
+                }
+              },
+              "queryRef": "application_status.Loan Type",
+              "nativeQueryRef": "Loan Type",
+              "displayName": "Loan type"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "application_status"
+                    }
+                  },
+                  "Property": "Requested Loan Amount"
+                }
+              },
+              "queryRef": "application_status.Requested Loan Amount",
+              "nativeQueryRef": "Requested Loan Amount",
+              "displayName": "Amount requested"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "application_status"
+                    }
+                  },
+                  "Property": "Net Monthly Income"
+                }
+              },
+              "queryRef": "application_status.Net Monthly Income",
+              "nativeQueryRef": "Net Monthly Income",
+              "displayName": "Net income"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "application_status"
+                    }
+                  },
+                  "Property": "EMI To Income Ratio Pct"
+                }
+              },
+              "queryRef": "application_status.EMI To Income Ratio Pct",
+              "nativeQueryRef": "EMI To Income Ratio Pct",
+              "displayName": "EMI % of income"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "application_status"
+                    }
+                  },
+                  "Property": "Employment Tenure Months"
+                }
+              },
+              "queryRef": "application_status.Employment Tenure Months",
+              "nativeQueryRef": "Employment Tenure Months",
+              "displayName": "Tenure (months)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "application_status"
+                    }
+                  },
+                  "Property": "Missing Documents"
+                }
+              },
+              "queryRef": "application_status.Missing Documents",
+              "nativeQueryRef": "Missing Documents",
+              "displayName": "Missing documents"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "application_status"
+                    }
+                  },
+                  "Property": "Risk Categories"
+                }
+              },
+              "queryRef": "application_status.Risk Categories",
+              "nativeQueryRef": "Risk Categories",
+              "displayName": "Risks"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "application_status"
+                    }
+                  },
+                  "Property": "Screened At"
+                }
+              },
+              "queryRef": "application_status.Screened At",
+              "nativeQueryRef": "Screened At",
+              "displayName": "Screened at"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "application_status"
+                        }
+                      },
+                      "Property": "Status Colour"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "application_status.Eligibility Status"
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Applications — latest screening'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

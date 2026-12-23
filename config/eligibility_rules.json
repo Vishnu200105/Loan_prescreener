@@ -1,0 +1,22 @@
+{
+  "policy_name": "Demo Personal Loan Eligibility",
+  "policy_version": "1.0",
+  "approval_status": "Pending evaluator approval",
+  "currency": "INR",
+  "minimum_monthly_income": 25000,
+  "maximum_emi_to_income_ratio": 50,
+  "minimum_employment_tenure_months": 12,
+  "required_documents": [
+    "applicant_details.json",
+    "salary_slip.pdf",
+    "bank_statement.pdf"
+  ],
+  "salary_mismatch_tolerance": 0,
+  "emi_mismatch_tolerance_inr": 0,
+  "tenure_mismatch_tolerance_months": 0,
+  "screening_flag_definitions": {
+    "Eligible": "All required documents are available and readable, mandatory information is present, financial information is consistent, and all configured eligibility rules pass.",
+    "Not eligible": "Required documents and information are complete and consistent, but one or more configured eligibility rules fail.",
+    "Refer": "Required documents or information are missing, unreadable, invalid, or materially inconsistent, so reliable automated verification cannot be completed. Needs manual credit officer review."
+  }
+}

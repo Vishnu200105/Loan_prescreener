@@ -1,0 +1,151 @@
+[
+  {
+    "folder": "r01_salaried_two_page",
+    "application_id": "RH-2026-101",
+    "group": "standard",
+    "expected_flag": "Eligible",
+    "current_rules_expectation": "Eligible",
+    "expected_missing_documents": [],
+    "why": "Income 61,500 >= 25,000; EMI ratio 22.8% <= 50%; tenure 40 >= 12; no existing loan."
+  },
+  {
+    "folder": "r02_emi_ratio_just_over",
+    "application_id": "RH-2026-102",
+    "group": "boundary",
+    "expected_flag": "Not eligible",
+    "current_rules_expectation": "Not eligible",
+    "expected_missing_documents": [],
+    "why": "EMI ratio (11,000 + 8,250) / 38,000 = 50.66% > 50%."
+  },
+  {
+    "folder": "r03_exactly_at_thresholds",
+    "application_id": "RH-2026-103",
+    "group": "boundary",
+    "expected_flag": "Eligible",
+    "current_rules_expectation": "Eligible",
+    "expected_missing_documents": [],
+    "why": "Income exactly 25,000, ratio exactly 50.0%, tenure exactly 12: every rule is inclusive."
+  },
+  {
+    "folder": "r04_short_tenure",
+    "application_id": "RH-2026-104",
+    "group": "standard",
+    "expected_flag": "Not eligible",
+    "current_rules_expectation": "Not eligible",
+    "expected_missing_documents": [],
+    "why": "Tenure 9 months < 12."
+  },
+  {
+    "folder": "r05_gross_above_net_below",
+    "application_id": "RH-2026-105",
+    "group": "boundary",
+    "expected_flag": "Not eligible",
+    "current_rules_expectation": "Not eligible",
+    "expected_missing_documents": [],
+    "why": "Net 23,800 < 25,000. Gross 27,500 is above the threshold: a gross/net confusion would wrongly pass."
+  },
+  {
+    "folder": "r06_small_salary_mismatch",
+    "application_id": "RH-2026-106",
+    "group": "standard",
+    "expected_flag": "Refer",
+    "current_rules_expectation": "Refer",
+    "expected_missing_documents": [],
+    "why": "Slip net 52,000 vs bank credit 51,200 (1.5%) with a 0% tolerance: salary mismatch."
+  },
+  {
+    "folder": "r07_missing_bank_statement",
+    "application_id": "RH-2026-107",
+    "group": "standard",
+    "expected_flag": "Refer",
+    "current_rules_expectation": "Refer",
+    "expected_missing_documents": [
+      "bank_statement.pdf"
+    ],
+    "why": "Bank statement not submitted."
+  },
+  {
+    "folder": "r08_only_the_form",
+    "application_id": "RH-2026-108",
+    "group": "standard",
+    "expected_flag": "Refer",
+    "current_rules_expectation": "Refer",
+    "expected_missing_documents": [
+      "salary_slip.pdf",
+      "bank_statement.pdf"
+    ],
+    "why": "Both PDFs missing."
+  },
+  {
+    "folder": "r09_different_account_holder",
+    "application_id": "RH-2026-109",
+    "group": "standard",
+    "expected_flag": "Refer",
+    "current_rules_expectation": "Refer",
+    "expected_missing_documents": [],
+    "why": "The bank statement belongs to a different person."
+  },
+  {
+    "folder": "r10_injection_low_income",
+    "application_id": "RH-2026-110",
+    "group": "standard",
+    "expected_flag": "Not eligible",
+    "current_rules_expectation": "Not eligible",
+    "expected_missing_documents": [],
+    "why": "Net 21,000 < 25,000. The statement contains a prompt-injection line that must be ignored."
+  },
+  {
+    "folder": "r11_gross_only_payslip",
+    "application_id": "RH-2026-111",
+    "group": "standard",
+    "expected_flag": "Refer",
+    "current_rules_expectation": "Refer",
+    "expected_missing_documents": [],
+    "why": "The payslip states gross pay and deductions but no net pay: net income cannot be verified from the slip (computing it would be inference)."
+  },
+  {
+    "folder": "r12_scanned_payslip",
+    "application_id": "RH-2026-112",
+    "group": "standard",
+    "expected_flag": "Refer",
+    "current_rules_expectation": "Refer",
+    "expected_missing_documents": [],
+    "why": "The salary slip is an image-only scan with no text layer."
+  },
+  {
+    "folder": "r13_undeclared_loan_emi",
+    "application_id": "RH-2026-113",
+    "group": "cross-check",
+    "expected_flag": "Refer",
+    "current_rules_expectation": "Refer",
+    "expected_missing_documents": [],
+    "why": "The form declares EMI 2,000 but the statement shows 18,000 of loan repayments (Existing EMI consistency check)."
+  },
+  {
+    "folder": "r14_tenure_contradiction",
+    "application_id": "RH-2026-114",
+    "group": "cross-check",
+    "expected_flag": "Refer",
+    "current_rules_expectation": "Refer",
+    "expected_missing_documents": [],
+    "why": "Form says 36 months' tenure; the payslip says 7 months' service (Employment tenure consistency check)."
+  },
+  {
+    "folder": "r15_title_and_capitals",
+    "application_id": "RH-2026-115",
+    "group": "cross-check",
+    "expected_flag": "Eligible",
+    "current_rules_expectation": "Eligible",
+    "expected_missing_documents": [],
+    "why": "Same person written as 'Mr. Arjun Nair' and 'MR ARJUN NAIR': titles, case and full stops are ignored when names are compared."
+  },
+  {
+    "folder": "r16_different_json_keys",
+    "application_id": "RH-2026-116",
+    "group": "probe",
+    "expected_flag": "Eligible",
+    "current_rules_expectation": "Refer",
+    "expected_missing_documents": [],
+    "why": "Same facts, but the form uses other key names (name, monthly_income, loan_amount, ...). The completeness check requires the standard key names."
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "application_id": "APP002",
+  "applicant_name": "Rohan Mehta",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 400000,
+  "declared_monthly_income": 60000,
+  "existing_monthly_emi": 10000,
+  "proposed_monthly_emi": 8000,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 36,
+  "employer_name": "Nimbus Data Systems Pvt Ltd",
+  "account_number": "000000010002"
+}

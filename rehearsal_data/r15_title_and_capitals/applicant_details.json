@@ -1,0 +1,13 @@
+{
+  "application_id": "RH-2026-115",
+  "applicant_name": "Arjun Nair",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 300000,
+  "declared_monthly_income": 55000,
+  "existing_monthly_emi": 4000,
+  "proposed_monthly_emi": 9000,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 50,
+  "employer_name": "Keystone Infra Projects Ltd",
+  "account_number": "408855667788"
+}

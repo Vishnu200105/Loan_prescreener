@@ -1,0 +1,15 @@
+{
+  "_comment": "Estimated AI cost per screening, used only for the dashboard. Prices are list prices in USD per 1 million tokens. Thinking tokens are billed as output. These are ESTIMATES: the free tier may bill nothing, and actual billing must be checked in Google AI Studio. Update the figures here; no code change is needed.",
+  "currency": "INR",
+  "usd_to_inr_rate": 88.0,
+  "usd_to_inr_rate_note": "Assumed rate for estimation; verify the current rate before the pitch.",
+  "prices_checked_on": "2026-12-21",
+  "price_source_note": "Third-party price trackers; not yet confirmed on Google's official Gemini API pricing page.",
+  "models": {
+    "gemini-3.5-flash-lite": {
+      "input_usd_per_million_tokens": 0.30,
+      "output_usd_per_million_tokens": 2.50
+    }
+  },
+  "default_model": "gemini-3.5-flash-lite"
+}

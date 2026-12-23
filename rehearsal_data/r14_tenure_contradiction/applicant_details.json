@@ -1,0 +1,13 @@
+{
+  "application_id": "RH-2026-114",
+  "applicant_name": "Divya Shetty",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 260000,
+  "declared_monthly_income": 46000,
+  "existing_monthly_emi": 0,
+  "proposed_monthly_emi": 8000,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 36,
+  "employer_name": "Silverline Logistics Pvt Ltd",
+  "account_number": "507744556677"
+}

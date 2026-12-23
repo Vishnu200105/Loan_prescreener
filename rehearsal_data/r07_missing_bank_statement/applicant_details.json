@@ -1,0 +1,13 @@
+{
+  "application_id": "RH-2026-107",
+  "applicant_name": "Ananya Bose",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 200000,
+  "declared_monthly_income": 58000,
+  "existing_monthly_emi": 0,
+  "proposed_monthly_emi": 8000,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 22,
+  "employer_name": "Northwind Analytics LLP",
+  "account_number": "408878901234"
+}

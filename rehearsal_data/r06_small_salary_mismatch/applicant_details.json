@@ -1,0 +1,13 @@
+{
+  "application_id": "RH-2026-106",
+  "applicant_name": "Imran Siddiqui",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 350000,
+  "declared_monthly_income": 52000,
+  "existing_monthly_emi": 6000,
+  "proposed_monthly_emi": 9000,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 48,
+  "employer_name": "Keystone Infra Projects Ltd",
+  "account_number": "507767890123"
+}

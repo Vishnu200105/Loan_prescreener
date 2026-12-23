@@ -1,0 +1,13 @@
+{
+  "application_id": "APP004",
+  "applicant_name": "Karan Shah",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 350000,
+  "declared_monthly_income": 40000,
+  "existing_monthly_emi": 16000,
+  "proposed_monthly_emi": 10000,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 24,
+  "employer_name": "Vertex Engineering Pvt Ltd",
+  "account_number": "000000010004"
+}

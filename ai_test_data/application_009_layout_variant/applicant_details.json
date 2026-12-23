@@ -1,0 +1,13 @@
+{
+  "application_id": "APP009",
+  "applicant_name": "Meera Raghavan",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 320000,
+  "declared_monthly_income": 48000,
+  "existing_monthly_emi": 9000,
+  "proposed_monthly_emi": 7000,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 30,
+  "employer_name": "Lakeview Precision Works Pvt Ltd",
+  "account_number": "000000010009"
+}

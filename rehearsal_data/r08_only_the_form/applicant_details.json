@@ -1,0 +1,13 @@
+{
+  "application_id": "RH-2026-108",
+  "applicant_name": "Vikram Joshi",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 500000,
+  "declared_monthly_income": 90000,
+  "existing_monthly_emi": 10000,
+  "proposed_monthly_emi": 15000,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 60,
+  "employer_name": "Silverline Logistics Pvt Ltd",
+  "account_number": "507789012345"
+}

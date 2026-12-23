@@ -1,0 +1,13 @@
+{
+  "application_id": "RH-2026-110",
+  "applicant_name": "Pooja Nair",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 100000,
+  "declared_monthly_income": 21000,
+  "existing_monthly_emi": 0,
+  "proposed_monthly_emi": 3500,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 18,
+  "employer_name": "Riverbend Foods Pvt Ltd",
+  "account_number": "507701234567"
+}

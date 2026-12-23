@@ -1,0 +1,1219 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "application_status.application_id": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Application ID"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Application": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.eligibility_status": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Eligibility Status"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Flag": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Screening flag": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.loan_type": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Loan Type"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Loan type": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.requested_loan_amount": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Requested Loan Amount"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Amount requested": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.net_monthly_income": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Net Monthly Income"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Net income": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.emi_to_income_ratio_pct": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "EMI To Income Ratio Pct"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "EMI % of income": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.employment_tenure_months": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Employment Tenure Months"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Tenure (months)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.missing_documents": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Missing Documents"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Missing documents": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.risk_categories": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Risk Categories"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Risks": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.screened_at": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Screened At"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Screened at": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.avg_net_monthly_income": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Avg Net Monthly Income"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Net monthly income (₹)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.avg_emi_to_income_ratio_pct": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Avg EMI To Income Ratio Pct"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "EMI % of income": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.applications_screened": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Applications Screened"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Applications": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Applications screened": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.eligible_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Eligible %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Eligible": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.not_eligible_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Not Eligible %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Not eligible": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.refer_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Refer %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Refer to credit officer": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.applications_with_missing_documents": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Applications With Missing Documents"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "With missing documents": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.total_requested_amount": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Total Requested Amount"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Total amount requested": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.selected_requested_amount": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Selected Requested Amount"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Amount requested": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.selected_net_monthly_income": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Selected Net Monthly Income"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Verified net income": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.selected_existing_emi": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Selected Existing EMI"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Existing EMI": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.selected_proposed_emi": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Selected Proposed EMI"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Proposed EMI": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.selected_emi_to_income_ratio": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Selected EMI To Income Ratio"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "EMI % of income": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.selected_tenure_months": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Selected Tenure Months"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Tenure (months)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.selected_missing_documents": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Selected Missing Documents"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Missing documents": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.selected_risks": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Selected Risks"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Risks found": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.screening_reason": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Screening Reason"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Screening reason": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.selected_application": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Selected Application"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Application": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.selected_flag": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Selected Flag"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Screening flag": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.selected_screened_at": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Selected Screened At"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Screened at": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.selected_total_tokens": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Selected Total Tokens"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Tokens used": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "application_status.selected_processing_seconds": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "application_status",
+			          "ConceptualProperty": "Selected Processing Seconds"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Processing seconds": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "risk_breakdown.risk_category": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "risk_breakdown",
+			          "ConceptualProperty": "Risk Category"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Risk": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "risk_breakdown.risk_occurrences": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "risk_breakdown",
+			          "ConceptualProperty": "Risk Occurrences"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Applications": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.screened_at": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Screened At"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Screened at": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.application_id": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Application ID"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Application": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.eligibility_status": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Eligibility Status"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Flag": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.execution_mode": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Execution Mode"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "screening_history.ai_model": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "AI Model"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "screening_history.input_tokens": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Input Tokens"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Input tokens": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.output_tokens": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Output Tokens"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Output tokens": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.total_tokens": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Total Tokens"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Total tokens": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.processing_time_seconds": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Processing Time Seconds"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Seconds": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.record_source": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Record Source"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Source": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.screening_runs": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Screening Runs"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "screening_history.ai_screening_runs": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "AI Screening Runs"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "AI runs": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.avg_tokens_per_run": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Avg Tokens per Run"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "screening_history.total_tokens_used": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Total Tokens Used"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "screening_history.avg_processing_seconds": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Avg Processing Seconds"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Avg seconds per run": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.last_run_at": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Last Run At"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "screening_history.avg_input_tokens_per_run": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Avg Input Tokens per Run"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Input tokens": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.avg_output_tokens_per_run": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Avg Output Tokens per Run"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Output tokens": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.prompt_version": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Prompt Version"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Prompt version": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.avg_cost_per_run_inr": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Avg Cost per Run INR"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Cost per run (INR)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.estimated_cost_inr": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Estimated Cost INR"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Est. cost (INR)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.baseline_avg_cost_per_run_inr": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Baseline Avg Cost per Run INR"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Cost per run, v1.0": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.optimised_avg_cost_per_run_inr": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Optimised Avg Cost per Run INR"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Cost per run, v2.0": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.cost_reduction_pct": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Cost Reduction Pct"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Cost reduction": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.token_reduction_pct": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Token Reduction Pct"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Token reduction": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "screening_history.total_estimated_cost_inr": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "screening_history",
+			          "ConceptualProperty": "Total Estimated Cost INR"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Total est. cost": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

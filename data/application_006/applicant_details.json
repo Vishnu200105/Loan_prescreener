@@ -1,0 +1,13 @@
+{
+  "application_id": "APP006",
+  "applicant_name": "Arjun Rao",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 200000,
+  "declared_monthly_income": 35000,
+  "existing_monthly_emi": 8000,
+  "proposed_monthly_emi": 6000,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 18,
+  "employer_name": "Falcon Analytics Pvt Ltd",
+  "account_number": "000000010006"
+}

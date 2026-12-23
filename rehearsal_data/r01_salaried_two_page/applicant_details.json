@@ -1,0 +1,13 @@
+{
+  "application_id": "RH-2026-101",
+  "applicant_name": "Kavya Iyer",
+  "loan_type": "Personal Loan",
+  "requested_loan_amount": 450000,
+  "declared_monthly_income": 61500,
+  "existing_monthly_emi": 0,
+  "proposed_monthly_emi": 14000,
+  "employment_type": "Salaried",
+  "employment_tenure_months": 40,
+  "employer_name": "Northwind Analytics LLP",
+  "account_number": "408812345678"
+}
