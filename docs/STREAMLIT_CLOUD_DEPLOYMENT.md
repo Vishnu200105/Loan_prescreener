@@ -154,3 +154,11 @@ On your machine the app still reads `.env` (through `python-dotenv`).
 `.streamlit/secrets.toml` is git-ignored if you ever want to test the cloud
 setup locally. If `.env` and `secrets.toml` both set the same key, Streamlit's
 value wins.
+
+## 8. Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| Blank page; the browser tab is titled **"main"** | The app's main file is `main.py`, the command-line version. Set it to `app.py` (**⋮ → Settings**, or delete the app and deploy it again). From 23 Dec, `main.py` shows a red "does not run in Streamlit" message instead and screens nothing. |
+| Red "Dashboard synchronisation failed" on the first screening | The app can't reach Supabase. Check `DB_HOST` is the **Session pooler** host and that every value in the secrets is quoted. Then read the log under **Manage app**; secrets are never printed in it. |
+| Gemini refuses to run ("external AI not allowed") | `ALLOW_EXTERNAL_AI` is missing, or was written as a bare `true` without quotes. |

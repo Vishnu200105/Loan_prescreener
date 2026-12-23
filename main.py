@@ -294,5 +294,37 @@ def _print_run_usage(client) -> None:
     print("-" * 60)
 
 
+def running_under_streamlit() -> bool:
+    """
+    True when this file was started with `streamlit run main.py`.
+
+    Streamlit runs a script with __name__ == "__main__", so without this check
+    the whole command-line batch (screen every sample application and write
+    each run to the dashboard) would run again on every page visit. Only
+    checks a Streamlit that is already imported; the CLI never imports it.
+    """
+    if "streamlit" not in sys.modules:
+        return False
+    try:
+        from streamlit import runtime
+    except ImportError:
+        return False
+    return runtime.exists()
+
+
+def _refuse_streamlit_run() -> None:
+    import streamlit as st
+
+    st.set_page_config(page_title="Loan Application Pre-screener")
+    st.error(
+        "main.py is the command-line version and does not run in Streamlit. "
+        "Set the app's main file to app.py (on Streamlit Community Cloud: "
+        "Settings, or redeploy with app.py). Nothing was screened or written."
+    )
+
+
 if __name__ == "__main__":
-    main()
+    if running_under_streamlit():
+        _refuse_streamlit_run()
+    else:
+        main()
