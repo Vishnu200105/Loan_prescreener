@@ -29,8 +29,8 @@ table risk_breakdown
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("D:\loan-pre-screener\dashboard\application_status.csv"),[Delimiter=",", Columns=28, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
-				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    Headers = Source{[Schema="reporting", Item="application_status"]}[Data],
 				    Selected = Table.SelectColumns(Headers, {"Application ID", "Eligibility Status", "Risk Categories"}),
 				    AsLists = Table.TransformColumns(Selected, {{"Risk Categories", each if _ = null or _ = "" then {} else Text.Split(_, "; "), type list}}),
 				    Expanded = Table.ExpandListColumn(AsLists, "Risk Categories"),

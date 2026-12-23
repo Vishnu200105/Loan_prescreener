@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["application_status","screening_history","risk_breakdown"]
+annotation PBI_QueryOrder = ["PgServer","PgDatabase","application_status","screening_history","risk_breakdown"]
 
 annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
 

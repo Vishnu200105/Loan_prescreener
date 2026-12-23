@@ -63,6 +63,7 @@ from src import (
     ai_provider,
     ai_summary_generator,
     dashboard_exporter,
+    dashboard_storage,
     gemini_client,
     screening_service,
     summary_generator,
@@ -665,32 +666,47 @@ def set_active_result(result: dict, source_label: str, ai_summary: dict | None =
 
 
 def export_to_dashboard(result: dict, screened_at: str, processing_seconds: float,
-                        status_box=None) -> None:
+                        status_box=None) -> bool:
     """
-    Record a finished run in the Power BI dashboard CSV files, once.
+    Record a finished run in the dashboard storage (CSV files or PostgreSQL,
+    per DASHBOARD_STORAGE), once.
 
-    run_screening() only executes once per button press, and the exporter
+    run_screening() only executes once per button press, and the storage
     itself skips a Run ID it already holds. The session-state set below is a
     third guard: whatever reruns Streamlit performs, one run is written once.
-    A write failure is reported as a warning and never discards the result.
+    A failure never discards the result and never re-runs Gemini: it is shown
+    as an error, and in PostgreSQL mode the dashboard row is kept for a later
+    re-send. Returns True when the dashboard was updated.
     """
     run_id = dashboard_exporter.compute_run_id(result, screened_at)
     exported = st.session_state.setdefault("dashboard_exported_run_ids", set())
     if run_id in exported:
-        return
+        return True
     try:
-        dashboard_exporter.record_screening(
+        summary = dashboard_storage.record_screening(
             result,
             record_source=dashboard_exporter.SOURCE_FRONTEND,
             screened_at=screened_at,
             processing_seconds=processing_seconds,
         )
+    except dashboard_storage.DashboardSyncError as exc:
+        st.error(
+            f"Dashboard synchronisation failed: the dashboard was NOT updated. {exc}\n\n"
+            "The screening result below is complete and unaffected; it was not sent to Gemini again."
+        )
+        return False
     except (dashboard_exporter.DashboardExportError, OSError) as exc:
         st.warning(f"The screening result is fine, but the dashboard data was not updated: {exc}")
-        return
+        return False
     exported.add(run_id)
+    if summary.get("csv_mirror_error"):
+        st.warning(
+            "The run is stored in PostgreSQL, but the local CSV copy for Power BI was not updated: "
+            f"{summary['csv_mirror_error']}"
+        )
     if status_box is not None:
-        status_box.write("Dashboard data updated.")
+        status_box.write(f"Dashboard data updated ({summary['destination']}).")
+    return True
 
 
 # ----------------------------------------------------------------------
@@ -751,9 +767,12 @@ def run_screening(run_callable, source_label: str) -> bool:
         metadata["usage"] = client.usage.to_dict(since=metadata.get("usage_mark", 0))
 
         set_active_result(result, source_label=source_label, ai_summary=ai_summary)
-        export_to_dashboard(result, screened_at, time.perf_counter() - started, status_box)
+        synced = export_to_dashboard(result, screened_at, time.perf_counter() - started, status_box)
         status_box.update(
-            label=f"Screening complete in {time.perf_counter() - started:.1f}s",
+            label=(
+                f"Screening complete in {time.perf_counter() - started:.1f}s"
+                + ("" if synced else " (dashboard not updated)")
+            ),
             state="complete",
         )
         return True

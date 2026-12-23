@@ -415,11 +415,13 @@ table application_status
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("D:\loan-pre-screener\dashboard\application_status.csv"),[Delimiter=",", Columns=28, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
-				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Run ID", type text}, {"Application ID", type text}, {"Screened At", type datetime}, {"Loan Type", type text}, {"Requested Loan Amount", Int64.Type}, {"Currency", type text}, {"Net Monthly Income", Int64.Type}, {"Existing EMI", Int64.Type}, {"Proposed EMI", Int64.Type}, {"EMI To Income Ratio Pct", type number}, {"Employment Tenure Months", Int64.Type}, {"Eligibility Status", type text}, {"Screening Reason", type text}, {"Missing Documents", type text}, {"Missing Document Count", Int64.Type}, {"Unreadable Documents", type text}, {"Risk Categories", type text}, {"Risk Count", Int64.Type}, {"Execution Mode", type text}, {"AI Model", type text}, {"Input Tokens", Int64.Type}, {"Output Tokens", Int64.Type}, {"Total Tokens", Int64.Type}, {"Processing Time Seconds", type number}, {"Record Source", type text}, {"Policy Version", type text}, {"Prompt Version", type text}, {"Estimated Cost INR", type number}}, "en-US")
+				    Source = PostgreSQL.Database(PgServer, PgDatabase),
+				    // Screened At is converted to India time in the database, so Power BI receives the same
+				    // wall-clock times the CSV files had, whatever the driver or refresh location.
+				    Data = Value.NativeQuery(Source, "SELECT ""Run ID"", ""Application ID"", (""Screened At"" AT TIME ZONE 'Asia/Kolkata') AS ""Screened At"", ""Loan Type"", ""Requested Loan Amount"", ""Currency"", ""Net Monthly Income"", ""Existing EMI"", ""Proposed EMI"", ""EMI To Income Ratio Pct"", ""Employment Tenure Months"", ""Eligibility Status"", ""Screening Reason"", ""Missing Documents"", ""Missing Document Count"", ""Unreadable Documents"", ""Risk Categories"", ""Risk Count"", ""Execution Mode"", ""AI Model"", ""Input Tokens"", ""Output Tokens"", ""Total Tokens"", ""Processing Time Seconds"", ""Record Source"", ""Policy Version"", ""Prompt Version"", ""Estimated Cost INR"" FROM ""reporting"".""application_status""", null, [EnableFolding = true]),
+				    #"Changed Type" = Table.TransformColumnTypes(Data,{{"Run ID", type text}, {"Application ID", type text}, {"Screened At", type datetime}, {"Loan Type", type text}, {"Requested Loan Amount", Int64.Type}, {"Currency", type text}, {"Net Monthly Income", Int64.Type}, {"Existing EMI", Int64.Type}, {"Proposed EMI", Int64.Type}, {"EMI To Income Ratio Pct", type number}, {"Employment Tenure Months", Int64.Type}, {"Eligibility Status", type text}, {"Screening Reason", type text}, {"Missing Documents", type text}, {"Missing Document Count", Int64.Type}, {"Unreadable Documents", type text}, {"Risk Categories", type text}, {"Risk Count", Int64.Type}, {"Execution Mode", type text}, {"AI Model", type text}, {"Input Tokens", Int64.Type}, {"Output Tokens", Int64.Type}, {"Total Tokens", Int64.Type}, {"Processing Time Seconds", type number}, {"Record Source", type text}, {"Policy Version", type text}, {"Prompt Version", type text}, {"Estimated Cost INR", type number}}, "en-US")
 				in
 				    #"Changed Type"
 
-	annotation PBI_ResultType = Table
+	annotation PBI_ResultType = Exception
 

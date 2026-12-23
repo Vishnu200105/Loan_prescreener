@@ -74,7 +74,11 @@ review with a structured summary instead of raw paperwork.
   written to `dashboard/application_status.csv` (latest run per
   application) and `dashboard/screening_history.csv` (every run). See
   `docs/DASHBOARD_DATA.md`.
-- 264 offline automated tests (pytest) covering every module and all eight sample
+- Optional PostgreSQL (Supabase) reporting: with `DASHBOARD_STORAGE=postgresql`
+  the same records go to `reporting.application_status` and
+  `reporting.screening_history` in one transaction, over verified TLS, with the
+  restricted `screening_writer` role. See `docs/POSTGRES_REPORTING.md`.
+- 398 offline automated tests (pytest) covering every module and all eight sample
   scenarios end to end.
 
 ## Technology Stack
@@ -109,7 +113,8 @@ loan-pre-screener/
 ├── scripts/
 │   ├── generate_sample_data.py        # Generates the eight applications
 │   ├── generate_ai_test_application.py# Generates the layout variation
-│   └── test_gemini_connection.py      # Config check + optional live test
+│   ├── test_gemini_connection.py      # Config check + optional live test
+│   └── migrate_csv_to_postgres.py     # One-time CSV -> PostgreSQL migration
 ├── src/                                # All backend logic
 │   ├── document_reader.py             # Reads JSON/PDF, reports status
 │   ├── mock_extractor.py              # Regex-based field extraction
@@ -129,8 +134,11 @@ loan-pre-screener/
 │   ├── masking.py                      # Sensitive-data masking
 │   ├── summary_generator.py           # PDF + JSON report generation
 │   ├── dashboard_exporter.py          # Power BI CSV export (dashboard/)
+│   ├── dashboard_storage.py           # DASHBOARD_STORAGE switch: CSV or PostgreSQL
+│   ├── postgres_dashboard_exporter.py # Supabase reporting tables, one transaction
+│   ├── database.py                    # PostgreSQL connection: verified TLS, writer role
 │   └── screening_service.py           # The single orchestrator
-├── tests/                              # pytest suite (264 offline + 17 live tests)
+├── tests/                              # pytest suite (398 offline + 17 live tests)
 ├── outputs/                             # Generated reports (git-ignored)
 ├── docs/                                # Architecture, learning guide, etc.
 ├── app.py                               # Streamlit frontend
@@ -279,6 +287,12 @@ python -m src.dashboard_exporter
 The columns, the data flow and the Power BI connection steps are in
 `docs/DASHBOARD_DATA.md`.
 
+To store the records in Supabase PostgreSQL instead, set
+`DASHBOARD_STORAGE=postgresql` and the `DB_*` settings in `.env` (see
+`.env.example`). A failed database write is reported clearly, never retried
+through Gemini, and can be re-sent with `python -m src.dashboard_storage
+--retry-pending`. Details in `docs/POSTGRES_REPORTING.md`.
+
 ## Running in Gemini AI Mode
 
 ```powershell
@@ -393,6 +407,10 @@ function and one dispatch branch — no rule, report or frontend change. See
 - `docs/REHEARSAL_RESULTS.md` — rehearsal for the unseen evaluator applications:
   16 fictional applications in new layouts (`scripts/generate_rehearsal_applications.py`),
   screened and scored by `scripts/rehearse_unseen_applications.py`.
+- `docs/DEMO_SCRIPT.md` — the 26 Dec pitch: timings, live-demo clicks, fallbacks.
+- `docs/MOCK_CLIENT_CALL.md` — the 24 Dec client call: agenda, discovery questions, Q&A bank.
+- `docs/POSTGRES_REPORTING.md` — PostgreSQL (Supabase) dashboard storage:
+  settings, security, transactions, failure handling and the CSV migration.
 - `docs/COST_OPTIMISATION.md` — the 42% cut in AI cost per application:
   measured before and after, what changed and how cost is estimated.
 - `docs/CMA_INTEGRATION.md` — the still-pending Claude Managed Agents integration.

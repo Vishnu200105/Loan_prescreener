@@ -1,0 +1,12 @@
+/// PostgreSQL (Supabase) server, as host:port. Change under Transform data > Manage parameters.
+expression PgServer = "aws-1-eu-west-1.pooler.supabase.com:5432" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 34fc4b2e-2a00-4603-b0cc-593cc62ca56d
+
+	annotation PBI_ResultType = Text
+
+/// PostgreSQL database name.
+expression PgDatabase = "postgres" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d1926fdd-6207-4e6c-8270-bd271a91b08a
+
+	annotation PBI_ResultType = Text
+

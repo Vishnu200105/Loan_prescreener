@@ -38,6 +38,16 @@ def _isolate_dashboard_dir(monkeypatch, tmp_path):
     monkeypatch.setenv("DASHBOARD_DIR", str(tmp_path / "dashboard"))
 
 
+@pytest.fixture(autouse=True)
+def _never_reach_a_real_database(monkeypatch):
+    """
+    Pin dashboard storage to CSV, whatever .env says, so no test can write to
+    the real reporting database. PostgreSQL tests opt in with fake settings
+    and a fake connection.
+    """
+    monkeypatch.setenv("DASHBOARD_STORAGE", "csv")
+
+
 @pytest.fixture
 def gemini_env(monkeypatch):
     """A fake, authorized Gemini configuration for offline configuration tests."""

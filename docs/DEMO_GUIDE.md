@@ -1,5 +1,10 @@
 # 15-Minute Technical Demonstration Guide
 
+> **Superseded.** This is the Phase 1 (local-only) demonstration guide. For the
+> 26 Dec pitch use `docs/DEMO_SCRIPT.md`; for the 24 Dec call use
+> `docs/MOCK_CLIENT_CALL.md`.
+
+
 ## Before You Start
 
 ```powershell

@@ -31,6 +31,7 @@ worth of free-tier quota.
 import argparse
 import json
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -40,6 +41,7 @@ from src import (
     ai_provider,
     ai_summary_generator,
     dashboard_exporter,
+    dashboard_storage,
     screening_service,
     summary_generator,
 )
@@ -139,22 +141,31 @@ def _print_result_summary(result: dict) -> None:
                       f"{observation.get('description')}")
 
 
-def export_to_dashboard(result: dict, screened_at: str, processing_seconds: float) -> None:
+def export_to_dashboard(result: dict, screened_at: str, processing_seconds: float) -> bool:
     """
-    Record this run in the Power BI dashboard CSV files. A write failure is
-    printed and never stops the batch: the reports are already on disk.
+    Record this run in the dashboard storage (CSV files or PostgreSQL, per
+    DASHBOARD_STORAGE). A failure is printed clearly and never stops the
+    batch or re-runs Gemini: the reports are already on disk. Returns True
+    when the dashboard was updated.
     """
     try:
-        summary = dashboard_exporter.record_screening(
+        summary = dashboard_storage.record_screening(
             result,
             record_source=dashboard_exporter.SOURCE_CLI,
             screened_at=screened_at,
             processing_seconds=processing_seconds,
         )
+    except dashboard_storage.DashboardSyncError as exc:
+        print(f"DASHBOARD SYNCHRONISATION FAILED - the dashboard was NOT updated: {exc}", file=sys.stderr)
+        return False
     except (dashboard_exporter.DashboardExportError, OSError) as exc:
         print(f"Dashboard data was not updated: {exc}")
-        return
-    print(f"Dashboard data updated: run {summary['run_id']} in {summary['dashboard_dir']}")
+        return False
+    where = summary.get("dashboard_dir") or summary["destination"]
+    print(f"Dashboard data updated: run {summary['run_id']} in {where}")
+    if summary.get("csv_mirror_error"):
+        print(f"Warning: the local CSV copy was not updated: {summary['csv_mirror_error']}")
+    return True
 
 
 def process_application(folder: Path, mode: str, client=None) -> dict:

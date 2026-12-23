@@ -7,3 +7,7 @@ pytest==8.3.4
 # AI provider integration (Google Gemini)
 google-genai==3.9.0
 pydantic==2.14.4
+
+# One-time dashboard CSV -> Supabase PostgreSQL migration
+# (scripts/migrate_csv_to_postgres.py)
+psycopg[binary]==3.3.10

@@ -7,6 +7,12 @@ Desktop (or Grafana) reads those files. This part does **not** change the
 eligibility rules, the screening flags or any existing screening behaviour.
 It only reads a finished result and copies selected values out of it.
 
+> **PostgreSQL option.** With `DASHBOARD_STORAGE=postgresql` the same
+> 28-column records are stored in `reporting.application_status` and
+> `reporting.screening_history` in Supabase (the CSV files can still be kept
+> as a mirror). The Power BI model now loads from those PostgreSQL tables; see
+> [POSTGRES_REPORTING.md](POSTGRES_REPORTING.md), section 6.
+
 ## The two files
 
 | File | One row per | Kept | Use it for |
