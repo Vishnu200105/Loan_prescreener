@@ -5,7 +5,12 @@ description: Screen fictional loan applications for completeness, eligibility, f
 
 # Loan Eligibility Screening Skill
 
-> **Important note on status:** This file documents the business knowledge that a
+> **Status (24 Dec 2026):** The **Gemini agent** (`src/screening_agent.py`,
+> `SCREENING_ENGINE=agent`) reads Section 1 of this file as part of its
+> instructions; its tools implement the remaining sections in Python. See
+> `docs/AGENT_ARCHITECTURE.md`. Claude Managed Agents access is still pending.
+>
+> **Original note:** This file documents the business knowledge that a
 > Claude Managed Agent (CMA) will use once CMA access is available. Creating this
 > file locally does **not** mean the skill has been registered with Claude, or that
 > any agent, environment or session has executed it. Today, this same business

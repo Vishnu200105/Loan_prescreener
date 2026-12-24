@@ -55,6 +55,10 @@ DEFAULT_MODEL = "gemini-3.5-flash-lite"
 EXTRACTION_TEMPERATURE = 0.0
 SUMMARY_TEMPERATURE = 0.2
 MAX_OUTPUT_TOKENS = 4096
+# The agent orchestrator only picks tools and writes one closing sentence, so
+# its replies are small; a low cap keeps a runaway reply cheap.
+AGENT_TEMPERATURE = 0.0
+AGENT_MAX_OUTPUT_TOKENS = 1024
 REQUEST_TIMEOUT_MS = 90_000  # google-genai expects milliseconds.
 
 # Retry policy for transient failures only. Kept small on purpose: the free
@@ -439,8 +443,6 @@ class GeminiClient:
         falls back to the local extractor — the caller decides what to do with
         a failure, and the application never labels local output as AI output.
         """
-        from google.genai import errors
-
         config = self._types.GenerateContentConfig(
             system_instruction=system_instructions,
             response_mime_type="application/json",
@@ -452,8 +454,143 @@ class GeminiClient:
         )
 
         contents = [prompt] + list(extra_parts or [])
-        last_error = None
+        response, duration, tokens, attempt = self._send(purpose, contents, config)
+        is_retry = attempt > 1
+        raw_text = (getattr(response, "text", None) or "").strip()
 
+        if not raw_text:
+            message = (
+                "Gemini returned an empty response. This usually means the reply "
+                "was blocked or the output token limit was reached before any "
+                "JSON was produced."
+            )
+            self.usage.record(ApiCallRecord(
+                purpose=purpose, model=self.model, status="failed",
+                attempt_number=attempt, is_retry=is_retry,
+                duration_seconds=duration, error=message, **tokens,
+            ))
+            raise GeminiRequestError(message)
+
+        try:
+            data = json.loads(raw_text)
+        except json.JSONDecodeError as exc:
+            message = (
+                "Gemini returned a response that is not valid JSON, so it could "
+                f"not be parsed: {exc}"
+            )
+            self.usage.record(ApiCallRecord(
+                purpose=purpose, model=self.model, status="failed",
+                attempt_number=attempt, is_retry=is_retry,
+                duration_seconds=duration, error=message, **tokens,
+            ))
+            raise GeminiRequestError(message) from exc
+
+        self.usage.record(ApiCallRecord(
+            purpose=purpose, model=self.model, status="success",
+            attempt_number=attempt, is_retry=is_retry,
+            duration_seconds=duration, **tokens,
+        ))
+        return {
+            "data": data,
+            "raw_text": raw_text,
+            "model": getattr(response, "model_version", None) or self.model,
+            "duration_seconds": duration,
+        }
+
+    def generate_with_tools(self, *, purpose: str, system_instructions: str,
+                            contents: list, function_declarations: list,
+                            temperature: float = AGENT_TEMPERATURE,
+                            max_output_tokens: int = AGENT_MAX_OUTPUT_TOKENS) -> dict:
+        """
+        Send one function-calling request: the model either asks for one or
+        more tool calls or answers in text. Python runs the tools; nothing is
+        executed automatically by the SDK.
+
+        contents              the conversation so far (google.genai types.Content)
+        function_declarations a list of types.FunctionDeclaration
+
+        Returns {"content": <the model's Content, exactly as received>,
+                 "function_calls": [{"id", "name", "args"}], "text": str,
+                 "finish_reason": str | None, "model": str,
+                 "duration_seconds": float, "tokens": {...}}.
+
+        The returned Content must be appended to the conversation unchanged:
+        it carries the thought signatures Gemini 3 models require on the next
+        turn. The model's private reasoning is never requested (no
+        include_thoughts); only the count of thinking tokens is recorded.
+        """
+        types = self._types
+        config = types.GenerateContentConfig(
+            system_instruction=system_instructions,
+            tools=[types.Tool(function_declarations=list(function_declarations))],
+            tool_config=types.ToolConfig(
+                function_calling_config=types.FunctionCallingConfig(mode="AUTO")
+            ),
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+            temperature=temperature,
+            max_output_tokens=max_output_tokens,
+            candidate_count=1,
+            http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_MS),
+        )
+
+        response, duration, tokens, attempt = self._send(purpose, list(contents), config)
+        candidates = getattr(response, "candidates", None) or []
+        content = getattr(candidates[0], "content", None) if candidates else None
+        parts = list(getattr(content, "parts", None) or [])
+        finish_reason = getattr(candidates[0], "finish_reason", None) if candidates else None
+
+        function_calls = []
+        texts = []
+        for part in parts:
+            call = getattr(part, "function_call", None)
+            if call is not None:
+                function_calls.append({
+                    "id": getattr(call, "id", None),
+                    "name": getattr(call, "name", None) or "",
+                    "args": dict(getattr(call, "args", None) or {}),
+                })
+            elif getattr(part, "text", None) and not getattr(part, "thought", False):
+                texts.append(part.text)
+
+        if content is None or (not function_calls and not "".join(texts).strip()):
+            message = (
+                "Gemini returned an empty reply to a tool-calling request "
+                f"(finish reason: {finish_reason or 'not reported'})."
+            )
+            self.usage.record(ApiCallRecord(
+                purpose=purpose, model=self.model, status="failed",
+                attempt_number=attempt, is_retry=attempt > 1,
+                duration_seconds=duration, error=message, **tokens,
+            ))
+            raise GeminiRequestError(message)
+
+        self.usage.record(ApiCallRecord(
+            purpose=purpose, model=self.model, status="success",
+            attempt_number=attempt, is_retry=attempt > 1,
+            duration_seconds=duration, **tokens,
+        ))
+        return {
+            "content": content,
+            "function_calls": function_calls,
+            "text": "".join(texts).strip(),
+            "finish_reason": str(finish_reason) if finish_reason is not None else None,
+            "model": getattr(response, "model_version", None) or self.model,
+            "duration_seconds": duration,
+            "tokens": tokens,
+        }
+
+    def _send(self, purpose: str, contents: list, config) -> tuple:
+        """
+        Send one request with the project's retry policy (transient errors
+        only, small backoff). Failed attempts are recorded in the usage log;
+        the caller records the successful one after checking the reply.
+
+        Returns (response, duration_seconds, tokens, attempt_number).
+        Raises GeminiRequestError when every permitted attempt failed.
+        """
+        from google.genai import errors
+
+        last_error = None
         for attempt in range(1, MAX_RETRY_ATTEMPTS + 2):  # 1 initial try + MAX_RETRY_ATTEMPTS retries
             is_retry = attempt > 1
             started = time.monotonic()
@@ -505,48 +642,7 @@ class GeminiClient:
                     continue
                 raise GeminiRequestError(message) from exc
 
-            duration = time.monotonic() - started
-            tokens = read_usage_metadata(response)
-            raw_text = (getattr(response, "text", None) or "").strip()
-
-            if not raw_text:
-                message = (
-                    "Gemini returned an empty response. This usually means the reply "
-                    "was blocked or the output token limit was reached before any "
-                    "JSON was produced."
-                )
-                self.usage.record(ApiCallRecord(
-                    purpose=purpose, model=self.model, status="failed",
-                    attempt_number=attempt, is_retry=is_retry,
-                    duration_seconds=duration, error=message, **tokens,
-                ))
-                raise GeminiRequestError(message)
-
-            try:
-                data = json.loads(raw_text)
-            except json.JSONDecodeError as exc:
-                message = (
-                    "Gemini returned a response that is not valid JSON, so it could "
-                    f"not be parsed: {exc}"
-                )
-                self.usage.record(ApiCallRecord(
-                    purpose=purpose, model=self.model, status="failed",
-                    attempt_number=attempt, is_retry=is_retry,
-                    duration_seconds=duration, error=message, **tokens,
-                ))
-                raise GeminiRequestError(message) from exc
-
-            self.usage.record(ApiCallRecord(
-                purpose=purpose, model=self.model, status="success",
-                attempt_number=attempt, is_retry=is_retry,
-                duration_seconds=duration, **tokens,
-            ))
-            return {
-                "data": data,
-                "raw_text": raw_text,
-                "model": getattr(response, "model_version", None) or self.model,
-                "duration_seconds": duration,
-            }
+            return response, time.monotonic() - started, read_usage_metadata(response), attempt
 
         raise GeminiRequestError(last_error or "The Gemini request failed.")
 

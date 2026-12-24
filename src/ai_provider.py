@@ -44,6 +44,13 @@ load_dotenv()
 MODE_LOCAL = "local"
 MODE_GEMINI = "gemini"
 MODE_CMA = "cma"
+MODE_AGENT = "agent"
+
+# Which engine the Streamlit frontend uses, from SCREENING_ENGINE:
+#   workflow  the fixed, Python-ordered Gemini pipeline (the default)
+#   agent     the Gemini function-calling agent (src/screening_agent.py)
+ENGINE_WORKFLOW = "workflow"
+ENGINE_AGENT = "agent"
 
 # Accepted spellings for each mode, including the Phase 1 names ("mock",
 # "live") so existing .env files and scripts keep working.
@@ -57,6 +64,9 @@ _MODE_ALIASES = {
     "cma": MODE_CMA,
     "live": MODE_CMA,
     "claude": MODE_CMA,
+    "agent": MODE_AGENT,
+    "gemini_agent": MODE_AGENT,
+    "gemini-agent": MODE_AGENT,
 }
 
 # The label shown in the UI, the CLI, the PDF and the JSON report. The result
@@ -65,6 +75,7 @@ MODE_LABELS = {
     MODE_LOCAL: "Local / Rule-Based (Regex)",
     MODE_GEMINI: "Gemini AI (Google Gemini API)",
     MODE_CMA: "Claude Managed Agents — Access Pending",
+    MODE_AGENT: "Gemini Agent (function calling)",
 }
 
 MODE_DESCRIPTIONS = {
@@ -76,6 +87,11 @@ MODE_DESCRIPTIONS = {
         "Real Google Gemini API requests. The model reads the documents, returns "
         "structured JSON, and every value is verified against its cited source "
         "before the Python rule engine uses it."
+    ),
+    MODE_AGENT: (
+        "A Gemini agent: the model decides which screening tool to call next, "
+        "Python runs the tools and enforces every mandatory check, and the "
+        "screening flag is still decided by the Python rule engine."
     ),
     MODE_CMA: (
         "Not available. No Anthropic API key or Claude Managed Agents access has "
@@ -101,7 +117,7 @@ def normalize_mode(mode: str | None) -> str:
     if key not in _MODE_ALIASES:
         raise UnknownModeError(
             f"Unknown mode '{mode}'. Expected one of: "
-            f"local/mock, gemini, cma/live."
+            f"local/mock, gemini, agent, cma/live."
         )
     return _MODE_ALIASES[key]
 
@@ -109,6 +125,16 @@ def normalize_mode(mode: str | None) -> str:
 def get_configured_mode() -> str:
     """The mode from APP_MODE in the environment (.env), defaulting to local."""
     return normalize_mode(os.getenv("APP_MODE", "mock"))
+
+
+def get_screening_engine(env: dict | None = None) -> str:
+    """
+    The engine the frontend screens with, from SCREENING_ENGINE.
+    Anything other than "agent" means the fixed workflow, the default.
+    """
+    env = os.environ if env is None else env
+    value = (env.get("SCREENING_ENGINE") or "").strip().lower()
+    return ENGINE_AGENT if value == ENGINE_AGENT else ENGINE_WORKFLOW
 
 
 def mode_label(mode: str) -> str:
@@ -124,7 +150,7 @@ def describe_mode(mode: str) -> dict:
         "mode": normalized,
         "label": MODE_LABELS[normalized],
         "description": MODE_DESCRIPTIONS[normalized],
-        "uses_external_api": normalized == MODE_GEMINI,
+        "uses_external_api": normalized in (MODE_GEMINI, MODE_AGENT),
         "available": True,
         "unavailable_reason": None,
     }
@@ -137,7 +163,7 @@ def describe_mode(mode: str) -> dict:
         )
         return info
 
-    if normalized == MODE_GEMINI:
+    if normalized in (MODE_GEMINI, MODE_AGENT):
         status = gemini_client.configuration_status()
         info["provider"] = "Google Gemini"
         info["model"] = status["model"]
@@ -155,7 +181,7 @@ def describe_mode(mode: str) -> dict:
             reasons.append("the google-genai SDK is not installed")
         if reasons:
             info["available"] = False
-            info["unavailable_reason"] = "Gemini mode cannot start because " + "; ".join(reasons) + "."
+            info["unavailable_reason"] = f"{MODE_LABELS[normalized]} cannot start because " + "; ".join(reasons) + "."
 
     return info
 

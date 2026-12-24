@@ -211,47 +211,31 @@ def _build_ai_insights(ai_extraction: dict, fields: dict) -> dict:
     }
 
 
-def screen_application(application_dir: Path, rules: dict | None = None,
-                       mode: str | None = None, client=None) -> dict:
+def blocking_evidence_fields(ai_extraction: dict | None) -> list:
     """
-    Run the full screening pipeline for one application folder, which should
-    contain applicant_details.json, salary_slip.pdf and bank_statement.pdf
-    (any of the three may be missing).
-
-    mode:   "local" / "mock" (default), "gemini", or "cma" / "live".
-            Defaults to APP_MODE from .env when not given.
-    client: an existing GeminiClient to reuse across several applications, so
-            one usage tracker covers the whole batch.
-
-    Returns a fully structured, masked screening result dict.
+    Fields the AI returned but whose citation failed verification. Local mode
+    has none by construction (its "citations" are the regex match itself).
     """
-    application_dir = Path(application_dir)
-    rules = rules or load_rules()
-    if mode is None:
-        resolved_mode = ai_provider.get_configured_mode()
-    else:
-        resolved_mode = ai_provider.normalize_mode(mode)
-
-    documents = document_reader.read_application_documents(application_dir)
-    fields, ai_extraction = _run_extraction(documents, rules, resolved_mode, client=client)
-
-    completeness = completeness_checker.check_completeness(documents, rules)
-    eligibility_results = eligibility_checker.check_eligibility(fields, rules)
-    risks = risk_checker.check_risks(fields, completeness, eligibility_results, rules)
-
-    # Fields the AI returned but whose citation failed verification. Local mode
-    # has none by construction (its "citations" are the regex match itself).
-    unverified_evidence_fields = [
+    return [
         issue["field"]
         for issue in (ai_extraction["validation_issues"] if ai_extraction else [])
         if issue["severity"] == "blocking"
     ]
 
+
+def assemble_result(application_dir: Path, rules: dict, resolved_mode: str, fields: dict,
+                    ai_extraction: dict | None, completeness: dict,
+                    eligibility_results: list, risks: list) -> dict:
+    """
+    Decide the screening flag with the Python rule engine and build the
+    structured, masked result. Shared by the fixed workflow and the agent, so
+    both produce exactly the same result for the same evidence.
+    """
     overall_flag, overall_reason = _determine_overall_flag(
-        completeness, eligibility_results, risks, unverified_evidence_fields
+        completeness, eligibility_results, risks, blocking_evidence_fields(ai_extraction)
     )
 
-    application_id = fields.get("application_id", {}).get("value") or application_dir.name
+    application_id = fields.get("application_id", {}).get("value") or Path(application_dir).name
 
     result = {
         "execution_mode": ai_provider.mode_label(resolved_mode),
@@ -278,8 +262,48 @@ def screen_application(application_dir: Path, rules: dict | None = None,
     return mask_structure(result)
 
 
+def screen_application(application_dir: Path, rules: dict | None = None,
+                       mode: str | None = None, client=None, progress=None) -> dict:
+    """
+    Run the full screening pipeline for one application folder, which should
+    contain applicant_details.json, salary_slip.pdf and bank_statement.pdf
+    (any of the three may be missing).
+
+    mode:     "local" / "mock" (default), "gemini", "agent", or "cma" / "live".
+              Defaults to APP_MODE from .env when not given.
+    client:   an existing GeminiClient to reuse across several applications, so
+              one usage tracker covers the whole batch.
+    progress: optional callable(str), told about each agent step as it happens
+              (agent mode only).
+
+    Returns a fully structured, masked screening result dict.
+    """
+    application_dir = Path(application_dir)
+    rules = rules or load_rules()
+    if mode is None:
+        resolved_mode = ai_provider.get_configured_mode()
+    else:
+        resolved_mode = ai_provider.normalize_mode(mode)
+
+    if resolved_mode == ai_provider.MODE_AGENT:
+        from src import screening_agent
+
+        return screening_agent.screen_with_agent(application_dir, rules=rules, client=client,
+                                                 progress=progress)
+
+    documents = document_reader.read_application_documents(application_dir)
+    fields, ai_extraction = _run_extraction(documents, rules, resolved_mode, client=client)
+
+    completeness = completeness_checker.check_completeness(documents, rules)
+    eligibility_results = eligibility_checker.check_eligibility(fields, rules)
+    risks = risk_checker.check_risks(fields, completeness, eligibility_results, rules)
+
+    return assemble_result(application_dir, rules, resolved_mode, fields, ai_extraction,
+                           completeness, eligibility_results, risks)
+
+
 def screen_uploaded_files(uploaded_files: dict, rules: dict | None = None,
-                          mode: str | None = None, client=None) -> dict:
+                          mode: str | None = None, client=None, progress=None) -> dict:
     """
     Screen an application submitted as in-memory uploaded files instead of
     an existing folder (used by the Streamlit frontend).
@@ -304,7 +328,7 @@ def screen_uploaded_files(uploaded_files: dict, rules: dict | None = None,
             content = uploaded_file.getvalue() if hasattr(uploaded_file, "getvalue") else uploaded_file.read()
             (temp_dir / canonical_name).write_bytes(content)
 
-        return screen_application(temp_dir, rules=rules, mode=mode, client=client)
+        return screen_application(temp_dir, rules=rules, mode=mode, client=client, progress=progress)
     finally:
         shutil.rmtree(temp_dir, ignore_errors=True)
 

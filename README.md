@@ -16,28 +16,33 @@ Only fictional applications and fictional personal information are used.
 
 ## Execution Modes
 
-The application supports three execution modes, selected with `APP_MODE` in
-`.env` or `--mode` on the command line. **The Streamlit frontend always runs
-Gemini AI mode** and shows no mode selector — it is a single-purpose screening
-UI. The local and CMA modes remain available from `main.py` and the test suite.
+The application supports four execution modes, selected with `APP_MODE` in
+`.env` or `--mode` on the command line. **The Streamlit frontend always uses
+Gemini**, through the fixed workflow by default or the Gemini agent when
+`SCREENING_ENGINE=agent`. It shows no mode selector: it is a single-purpose
+screening UI. The local and CMA modes remain available from `main.py` and the
+test suite.
 
 | Mode | What it does | Status |
 |---|---|---|
 | **Local Rule-Based** | Regex extraction. No API key, no network. | Working — the original Phase 1 behaviour, unchanged |
 | **Gemini AI** | Real Google Gemini API requests: the model reads the documents, returns structured JSON, and every value is verified against its cited source. | **Implemented and verified live** — 8/8 expected flags, 0 rejected citations ([results](docs/AI_TEST_RESULTS.md)) |
+| **Gemini Agent** (`--mode agent`) | Gemini function calling: the model chooses which of 7 screening tools to call and reads every result; Python enforces each mandatory check and decides the flag. Falls back to the workflow, labelled as such, if the agent stops. | **Implemented and benchmarked** (24 Dec): 24/24 cases pass; ₹0.49 per application vs ₹0.33 for the workflow. See [docs/AGENT_ARCHITECTURE.md](docs/AGENT_ARCHITECTURE.md) |
 | **Claude Managed Agents** | The originally planned integration. | **Not available** — no Anthropic API key or CMA access has been provided |
 
 **Gemini is an alternative LLM implementation. It does not satisfy the
 Claude Managed Agents requirement** — different provider, different API.
-No agent, environment, session or registered skill exists. See
-`docs/CMA_INTEGRATION.md`.
+No Claude agent, environment, session or registered skill exists. See
+`docs/CMA_INTEGRATION.md`. The Gemini agent is a Gemini API agent, not CMA.
 
-In every mode, **the model never decides anything.** It reads documents;
-the Python rule engine evaluates the policy. A value whose citation cannot
+In every mode, **the model never decides the outcome.** It reads documents
+(and, as the agent, chooses the screening steps); the Python rule engine
+evaluates the policy and sets the flag. A value whose citation cannot
 be verified against the source document is never used — the application
 reports "Refer" and sends it to a human instead. There is no silent
 fallback: if an AI run fails, you get an error and no result, never regex
-output labelled as AI output.
+output labelled as AI output. The agent's one fallback (to the Gemini
+workflow) is shown in the result, the trace and the dashboard record.
 
 ## Business Objective
 
@@ -412,6 +417,8 @@ function and one dispatch branch — no rule, report or frontend change. See
 - `docs/MOCK_CLIENT_CALL.md` — the 24 Dec client call: agenda, discovery questions, Q&A bank.
 - `docs/POSTGRES_REPORTING.md` — PostgreSQL (Supabase) dashboard storage:
   settings, security, transactions, failure handling and the CSV migration.
+- `docs/AGENT_ARCHITECTURE.md` — the Gemini function-calling agent: goal, tools,
+  guardrails, limits, fallback, measured cost, and a workflow-vs-agent walkthrough.
 - `docs/STREAMLIT_CLOUD_DEPLOYMENT.md` — hosting on Streamlit Community Cloud:
   Python version, the secrets template, deploy steps and what changes on the cloud.
 - `docs/COST_OPTIMISATION.md` — the 42% cut in AI cost per application:

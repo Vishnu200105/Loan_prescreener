@@ -742,8 +742,19 @@ def run_screening(run_callable, source_label: str) -> bool:
             st.error(model_info["error"])
             return False
 
-        status_box.write("Reading documents and sending the extraction request...")
-        result = run_callable(ai_provider.MODE_GEMINI, client)
+        if ai_provider.get_screening_engine() == ai_provider.ENGINE_AGENT:
+            status_box.write("Starting a Gemini agent session: the model chooses each screening tool...")
+
+            def show_step(step: dict) -> None:
+                if step["type"] in ("tool", "guardrail", "fallback"):
+                    status_box.write(f"Agent step {step['step']}: `{step['name']}` — {step['status']}")
+
+            result = run_callable(ai_provider.MODE_AGENT, client, progress=show_step)
+            if (result.get("agent_run") or {}).get("status") == "fallback":
+                status_box.write("The agent stopped early, so the fixed workflow completed this screening.")
+        else:
+            status_box.write("Reading documents and sending the extraction request...")
+            result = run_callable(ai_provider.MODE_GEMINI, client)
 
         summary = result.get("ai_metadata", {}).get("validation_summary", {})
         status_box.write(
@@ -753,13 +764,17 @@ def run_screening(run_callable, source_label: str) -> bool:
         )
 
         status_box.write("Applying the eligibility rules to the verified values...")
-        ai_summary = ai_summary_generator.generate_ai_credit_summary(result, client=client)
-        if not ai_summary["available"]:
-            status_box.write(
-                "AI summary was not used — showing the template summary instead. Reason: "
-                f"{ai_summary['problems'][0] if ai_summary['problems'] else 'unknown'}"
-            )
-            ai_summary = ai_summary_generator.build_template_summary(result)
+        # An agent run has already written its summary (validated, or the
+        # template), so it is used as-is rather than requested a second time.
+        ai_summary = (result.get("agent_run") or {}).get("ai_summary")
+        if ai_summary is None:
+            ai_summary = ai_summary_generator.generate_ai_credit_summary(result, client=client)
+            if not ai_summary["available"]:
+                status_box.write(
+                    "AI summary was not used — showing the template summary instead. Reason: "
+                    f"{ai_summary['problems'][0] if ai_summary['problems'] else 'unknown'}"
+                )
+                ai_summary = ai_summary_generator.build_template_summary(result)
 
         # Re-read usage from this screening's own mark, so the figures shown
         # cover the extraction AND summary requests for THIS run only.
@@ -997,8 +1012,8 @@ def render_upload_application_section() -> None:
 
     if run_clicked:
         succeeded = run_screening(
-            lambda mode, client: screening_service.screen_uploaded_files(
-                uploads, mode=mode, client=client
+            lambda mode, client, **kw: screening_service.screen_uploaded_files(
+                uploads, mode=mode, client=client, **kw
             ),
             source_label="Uploaded application",
         )
@@ -1021,8 +1036,8 @@ def render_pending_run() -> None:
     if pending["kind"] == "folder":
         folder = Path(pending["folder"])
         succeeded = run_screening(
-            lambda mode, client: screening_service.screen_application(
-                folder, mode=mode, client=client
+            lambda mode, client, **kw: screening_service.screen_application(
+                folder, mode=mode, client=client, **kw
             ),
             source_label=pending["label"],
         )
@@ -1248,6 +1263,8 @@ def render_results_page() -> None:
     )
     if result.get("ai_metadata"):
         render_ai_execution_expander(result["ai_metadata"])
+    if result.get("agent_run"):
+        render_agent_trace_expander(result["agent_run"])
 
 
 # ----------------------------------------------------------------------
@@ -1289,6 +1306,48 @@ def render_ai_execution_expander(ai_metadata: dict) -> None:
             f"**Total tokens:** {_token(usage.get('total_tokens'))}"
         )
         st.caption(f"Billing: {usage.get('billing_cost', 'unavailable')}")
+
+
+def render_agent_trace_expander(agent_run: dict) -> None:
+    """
+    What the Gemini agent did, step by step: which tool it called, the
+    result or status, time and tokens. Only actions are shown; the model's
+    private reasoning is never requested or displayed.
+    """
+    status_text = {
+        "completed": "Completed by the agent",
+        "completed_by_guardrail": "Completed, with a Python guardrail finishing a step",
+        "fallback": "Agent stopped; the fixed workflow completed the screening",
+    }.get(agent_run.get("status"), agent_run.get("status"))
+    with st.expander("Agent execution trace"):
+        st.markdown(
+            f"**Session:** `{agent_run.get('session_id')}`  \n"
+            f"**Status:** {status_text}  \n"
+            f"**Model turns:** {agent_run.get('model_turns')} · "
+            f"**Tool calls:** {agent_run.get('tool_calls')} "
+            f"({agent_run.get('refused_calls', 0)} refused) · "
+            f"**Time:** {agent_run.get('duration_seconds')}s"
+        )
+        if agent_run.get("failure"):
+            st.caption(f"Why the agent stopped: {agent_run['failure']}")
+        rows = []
+        for step in agent_run.get("trace") or []:
+            tokens = step.get("tokens") or {}
+            rows.append({
+                "#": step["step"],
+                "Actor": {"model": "Gemini", "tool": "Tool", "guardrail": "Guardrail",
+                          "fallback": "Fallback"}.get(step["type"], step["type"]),
+                "Step": step["name"],
+                "Status": step["status"],
+                "Result": step["detail"],
+                "Seconds": step["duration_seconds"],
+                "Tokens": tokens.get("total_tokens"),
+            })
+        st.dataframe(rows, hide_index=True, use_container_width=True)
+        st.caption(
+            "Tool steps that call Gemini themselves (extraction, credit summary) show their own "
+            "tokens. The flag is decided by the Python rule engine, not by the agent."
+        )
 
 
 def render_evidence_trail(result: dict, insights: dict) -> None:

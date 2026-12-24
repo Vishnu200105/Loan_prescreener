@@ -68,6 +68,7 @@ ALLOW_EXTERNAL_AI = "true"                 # the app screens through Gemini only
 GEMINI_SEND_NATIVE_PDF = "false"           # keep: masks IDs before sending
 
 # --- Dashboard storage ---------------------------------------------------
+SCREENING_ENGINE = "workflow"              # or "agent": see docs/AGENT_ARCHITECTURE.md
 DASHBOARD_STORAGE = "postgresql"           # PostgreSQL is the authoritative record
 DASHBOARD_CSV_MIRROR = "false"             # the cloud disk is not permanent
 

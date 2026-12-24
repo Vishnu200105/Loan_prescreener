@@ -62,7 +62,7 @@ def _print_mode_banner(mode: str) -> None:
     print("Execution mode:", info["label"])
     print(" ", info["description"])
 
-    if mode == ai_provider.MODE_GEMINI:
+    if mode in (ai_provider.MODE_GEMINI, ai_provider.MODE_AGENT):
         status = gemini_client.configuration_status()
         print("Provider:", "Google Gemini")
         print("Model:", status["model"])
@@ -174,7 +174,15 @@ def process_application(folder: Path, mode: str, client=None) -> dict:
     result = screening_service.screen_application(folder, mode=mode, client=client)
 
     ai_summary = None
-    if mode == ai_provider.MODE_GEMINI and client is not None:
+    agent_run = result.get("agent_run") or {}
+    if agent_run:
+        # The agent wrote its own summary (or a Python guardrail used the template).
+        ai_summary = agent_run.get("ai_summary")
+        print(f"Agent session {agent_run.get('session_id')}: {agent_run.get('status')}, "
+              f"{agent_run.get('model_turns')} model turns, {agent_run.get('tool_calls')} tool calls")
+        for step in agent_run.get("trace") or []:
+            print(f"  {step['step']:>2}. [{step['type']}] {step['name']}: {step['status']} - {step['detail']}")
+    if mode in (ai_provider.MODE_GEMINI, ai_provider.MODE_AGENT) and client is not None and ai_summary is None:
         ai_summary = ai_summary_generator.generate_ai_credit_summary(result, client=client)
         if not ai_summary["available"]:
             print("AI credit summary was not used:", " ".join(ai_summary["problems"]))
@@ -185,7 +193,7 @@ def process_application(folder: Path, mode: str, client=None) -> dict:
         metadata["usage"] = client.usage.to_dict(since=metadata.get("usage_mark", 0))
 
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
-    suffix = "_gemini" if mode == ai_provider.MODE_GEMINI else ""
+    suffix = {ai_provider.MODE_GEMINI: "_gemini", ai_provider.MODE_AGENT: "_agent"}.get(mode, "")
     pdf_path = OUTPUTS_DIR / f"{result['application_id']}{suffix}_summary.pdf"
     json_path = OUTPUTS_DIR / f"{result['application_id']}{suffix}_report.json"
     summary_generator.generate_pdf_summary(result, pdf_path, ai_summary=ai_summary)
@@ -205,7 +213,7 @@ def main() -> None:
     parser.add_argument(
         "--mode",
         default=None,
-        help="Execution mode: local (default, from APP_MODE), gemini, or cma.",
+        help="Execution mode: local (default, from APP_MODE), gemini (fixed workflow), agent (Gemini function-calling agent), or cma.",
     )
     parser.add_argument(
         "--ai-test",
@@ -237,7 +245,7 @@ def main() -> None:
         return
 
     client = None
-    if mode == ai_provider.MODE_GEMINI:
+    if mode in (ai_provider.MODE_GEMINI, ai_provider.MODE_AGENT):
         from src import gemini_client
 
         try:
